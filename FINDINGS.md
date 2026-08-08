@@ -1,13 +1,13 @@
 # Audit Findings
 
 Baseline: No test suite exists in this repo (`package.json` has no `test` script). `pnpm build` (tsc -b && vite build) passes clean. `pnpm lint` reports 9 pre-existing errors / 4 warnings, unrelated to the issues below (React Compiler purity/effect rules on files not touched by this audit).
-Final:    <filled in after fix loop>
+Final:    Build clean. Lint down to 8 errors / 4 warnings — the `react-hooks/purity` error on `VelocityChart.tsx` is resolved by fix #2; the remaining 8 errors/4 warnings are the same pre-existing, unrelated issues noted in Baseline.
 
 ## Summary
 | # | Issue | Domain | Severity | Status |
 |---|-------|--------|----------|--------|
-| 1 | Logout never clears session | Security / Reliability | Critical | Fixed — <commit sha> |
-| 2 | Velocity chart renders random data | Reliability / Correctness | High | Fixed — <commit sha> |
+| 1 | Logout never clears session | Security / Reliability | Critical | Fixed — 844515b |
+| 2 | Velocity chart renders random data | Reliability / Correctness | High | Fixed — 74605f9 |
 | 3 | SSE auth token passed in URL query string | Security | Medium | Diagnosed, not fixed |
 
 ## Fixed
