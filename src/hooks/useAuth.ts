@@ -33,7 +33,7 @@ export function useAuth() {
       // ignore
     } finally {
       queryClient.clear();
-      await supabase.auth.setSession({ access_token: "", refresh_token: "" });
+      await supabase.auth.signOut();
       navigate("/login");
     }
   };
