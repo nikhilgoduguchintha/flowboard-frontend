@@ -1,9 +1,12 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useQuery } from "@tanstack/react-query";
 import { makeApiCall } from "../../../api/makeApiCall";
 import { ENDPOINTS } from "../../../api/endpoints";
 import { ActivityItem } from "./ActivityItem";
+import type { ActivityLookups } from "./ActivityItem";
+import { useMembers } from "../../../hooks/useMembers";
+import { useIssues } from "../../../hooks/useIssues";
 import { RowSkeleton } from "../../ui/Skeleton";
 import { PageError } from "../../ui/PageError";
 
@@ -42,6 +45,21 @@ export function ActivityFeed({ projectId }: ActivityFeedProps) {
     staleTime: 30_000,
     enabled: !!projectId,
   });
+
+  // Names for the IDs stored in events (comment authors, assignees, members,
+  // commented issues). Both lists are already loaded elsewhere on the page.
+  const { data: members } = useMembers(projectId);
+  const { data: issues } = useIssues(projectId);
+  const lookups = useMemo<ActivityLookups>(() => {
+    const names = new Map(
+      (members ?? []).flatMap((m) => (m.users ? [[m.user_id, m.users.name]] : []))
+    );
+    const titles = new Map((issues ?? []).map((i) => [i.id, i.title]));
+    return {
+      userName: (id) => names.get(id as string),
+      issueTitle: (id) => titles.get(id as string),
+    };
+  }, [members, issues]);
 
   const virtualizer = useVirtualizer({
     count: events?.length ?? 0,
@@ -105,7 +123,7 @@ export function ActivityFeed({ projectId }: ActivityFeedProps) {
                   transform: `translateY(${virtualRow.start}px)`,
                 }}
               >
-                <ActivityItem event={events![virtualRow.index]} />
+                <ActivityItem event={events![virtualRow.index]} lookups={lookups} />
               </div>
             ))}
           </div>
