@@ -1,11 +1,19 @@
-import type { Sprint } from "../../../types";
+import type { Issue, Sprint } from "../../../types";
 
 interface VelocityChartProps {
   sprints: Sprint[];
+  issues: Issue[];
 }
 
-export function VelocityChart({ sprints }: VelocityChartProps) {
+export function VelocityChart({ sprints, issues }: VelocityChartProps) {
   const closed = sprints.filter((s) => s.status === "closed").slice(-5); // last 5 sprints
+
+  const completedPoints = (sprintId: string) =>
+    issues
+      .filter((i) => i.sprint_id === sprintId && i.status === "done")
+      .reduce((sum, i) => sum + (i.story_points ?? 0), 0);
+
+  const maxPoints = Math.max(1, ...closed.map((s) => completedPoints(s.id)));
 
   if (closed.length === 0) {
     return (
@@ -52,8 +60,9 @@ export function VelocityChart({ sprints }: VelocityChartProps) {
           >
             <div
               className="w-full rounded-t-sm"
+              title={`${completedPoints(sprint.id)} pts completed`}
               style={{
-                height: `${Math.random() * 80 + 20}%`,
+                height: `${(completedPoints(sprint.id) / maxPoints) * 100}%`,
                 backgroundColor:
                   i === closed.length - 1
                     ? "rgb(var(--accent))"

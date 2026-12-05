@@ -82,7 +82,7 @@ export function AnalyticsPanel({ projectId }: AnalyticsPanelProps) {
             sprint={activeSprint}
             issues={issues ?? []}
           />
-          <VelocityChart sprints={sprints ?? []} />
+          <VelocityChart sprints={sprints ?? []} issues={issues ?? []} />
         </div>
       )}
     </div>
