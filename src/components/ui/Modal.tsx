@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
+import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 interface ModalProps {
@@ -48,59 +49,48 @@ export function Modal({
     };
   }, [open]);
 
+  const titleId = useId();
+
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0"
+        style={{ backgroundColor: "var(--backdrop)" }}
         onClick={onClose}
       />
 
       {/* Modal */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
         className={cn(
-          "relative w-full rounded-xl shadow-xl",
-          "flex flex-col max-h-[90vh]",
+          "stock-card relative w-full flex flex-col max-h-[90vh]",
           SIZE_STYLES[size],
           className
         )}
-        style={{
-          backgroundColor: "rgb(var(--surface))",
-          border: "1px solid rgb(var(--border))",
-        }}
+        style={{ boxShadow: "var(--edge-stock), var(--cast-stock-lift)" }}
       >
         {/* Header */}
         {title && (
           <div
-            className="flex items-center justify-between px-6 py-4 flex-shrink-0"
-            style={{ borderBottom: "1px solid rgb(var(--border))" }}
+            className="flex items-center justify-between gap-4 pl-6 pr-4 h-14 flex-shrink-0"
+            style={{ borderBottom: "1px solid var(--color-rule)" }}
           >
-            <h2
-              className="text-base font-semibold"
-              style={{ color: "rgb(var(--text-primary))" }}
-            >
+            <h2 id={titleId} className="text-base font-semibold" style={{ color: "var(--color-ink)" }}>
               {title}
             </h2>
             <button
+              type="button"
               onClick={onClose}
-              className="p-1 rounded-md transition-colors hover:opacity-70"
-              style={{ color: "rgb(var(--text-tertiary))" }}
+              className="row-btn flex items-center justify-center w-8 h-8 rounded-md"
+              style={{ color: "var(--color-muted)" }}
+              aria-label="Close"
             >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
+              <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         )}

@@ -6,6 +6,7 @@ import { Button } from "../../ui/Button";
 import { Modal } from "../../ui/Modal";
 import { Input } from "../../ui/Input";
 import { Skeleton } from "../../ui/Skeleton";
+import { FormActions } from "../../forms/fields";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -45,14 +46,11 @@ export function SprintPlanning({ projectId }: SprintPlanningProps) {
   const isLoading = sprintsLoading || backlogLoading;
 
   return (
-    <div className="p-4 space-y-4">
+    <section className="p-4 flex flex-col gap-4" aria-labelledby="sprint-planning">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h2
-          className="text-sm font-semibold"
-          style={{ color: "rgb(var(--text-primary))" }}
-        >
-          Sprint Planning
+        <h2 id="sprint-planning" className="text-base font-semibold" style={{ color: "var(--color-ink)" }}>
+          Sprint planning
         </h2>
 
         {planningSprint && (
@@ -67,34 +65,19 @@ export function SprintPlanning({ projectId }: SprintPlanningProps) {
       </div>
 
       {/* Sprint details */}
-      {isLoading && <Skeleton className="h-20 rounded-xl" />}
+      {isLoading && <Skeleton className="h-20 rounded-lg" />}
 
       {!isLoading && planningSprint && (
-        <div
-          className="rounded-xl p-4"
-          style={{
-            backgroundColor: "rgb(var(--surface))",
-            border: "1px solid rgb(var(--border))",
-          }}
-        >
-          <p
-            className="text-sm font-medium mb-1"
-            style={{ color: "rgb(var(--text-primary))" }}
-          >
+        <div className="stock-card p-4">
+          <p className="text-sm font-semibold mb-1" style={{ color: "var(--color-ink)" }}>
             {planningSprint.name}
           </p>
           {planningSprint.goal && (
-            <p
-              className="text-xs"
-              style={{ color: "rgb(var(--text-secondary))" }}
-            >
+            <p className="text-sm" style={{ color: "var(--color-ink-2)" }}>
               {planningSprint.goal}
             </p>
           )}
-          <p
-            className="text-xs mt-2"
-            style={{ color: "rgb(var(--text-tertiary))" }}
-          >
+          <p className="text-xs mt-3" style={{ color: "var(--color-muted)" }}>
             {backlog?.filter((i) => i.sprint_id === planningSprint.id).length ??
               0}{" "}
             issues planned
@@ -103,24 +86,12 @@ export function SprintPlanning({ projectId }: SprintPlanningProps) {
       )}
 
       {!isLoading && !planningSprint && (
-        <div
-          className="flex flex-col items-center justify-center py-8 rounded-xl"
-          style={{
-            backgroundColor: "rgb(var(--surface))",
-            border: "1px solid rgb(var(--border))",
-          }}
-        >
-          <p
-            className="text-sm font-medium mb-1"
-            style={{ color: "rgb(var(--text-primary))" }}
-          >
+        <div className="stock-card flex flex-col items-center text-center py-10 px-4">
+          <p className="text-sm font-semibold mb-1" style={{ color: "var(--color-ink)" }}>
             No sprint planned
           </p>
-          <p
-            className="text-sm mb-3"
-            style={{ color: "rgb(var(--text-secondary))" }}
-          >
-            Create a sprint to start planning
+          <p className="text-sm mb-4" style={{ color: "var(--color-muted)" }}>
+            Create a sprint, then pull issues in from the backlog
           </p>
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             Create sprint
@@ -131,16 +102,15 @@ export function SprintPlanning({ projectId }: SprintPlanningProps) {
       {/* Backlog issues */}
       {backlog && backlog.length > 0 && (
         <div>
-          <p
-            className="text-xs font-medium mb-2"
-            style={{ color: "rgb(var(--text-tertiary))" }}
-          >
-            Backlog ({backlog.length})
-          </p>
-          <div
-            className="rounded-xl overflow-hidden"
-            style={{ border: "1px solid rgb(var(--border))" }}
-          >
+          <div className="flex items-baseline gap-2 mb-2">
+            <h3 className="text-sm font-semibold" style={{ color: "var(--color-ink)" }}>
+              Backlog
+            </h3>
+            <span className="fig text-xs" style={{ color: "var(--color-muted)" }}>
+              {backlog.length}
+            </span>
+          </div>
+          <ul className="stock-card overflow-hidden">
             {backlog.slice(0, 10).map((issue) => (
               <PlanningIssueRow
                 key={issue.id}
@@ -149,7 +119,7 @@ export function SprintPlanning({ projectId }: SprintPlanningProps) {
                 sprintId={planningSprint?.id}
               />
             ))}
-          </div>
+          </ul>
         </div>
       )}
 
@@ -178,12 +148,12 @@ export function SprintPlanning({ projectId }: SprintPlanningProps) {
           />
           <Input
             label="Goal"
-            placeholder="What do you want to achieve?"
+            placeholder="What should this sprint deliver"
             {...register("goal")}
           />
           <Input label="Start date" type="date" {...register("startDate")} />
           <Input label="End date" type="date" {...register("endDate")} />
-          <div className="flex gap-3 justify-end pt-2">
+          <FormActions>
             <Button
               type="button"
               variant="secondary"
@@ -194,10 +164,10 @@ export function SprintPlanning({ projectId }: SprintPlanningProps) {
             >
               Cancel
             </Button>
-            <Button type="submit">Create</Button>
-          </div>
+            <Button type="submit">Create sprint</Button>
+          </FormActions>
         </form>
       </Modal>
-    </div>
+    </section>
   );
 }

@@ -4,73 +4,54 @@ interface CompletionStatsProps {
   issues: Issue[];
 }
 
+// Done is the settled state, so it alone takes the coral ink.
 export function CompletionStats({ issues }: CompletionStatsProps) {
   const total = issues.length;
   const done = issues.filter((i) => i.status === "done").length;
   const incomplete = total - done;
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
 
+  const stats = [
+    { label: "Done", value: done, color: "var(--color-paid)" },
+    { label: "Moved to backlog", value: incomplete, color: "var(--color-ink)" },
+    { label: "Total", value: total, color: "var(--color-ink)" },
+  ];
+
   return (
-    <div className="space-y-3">
-      {/* Progress bar */}
+    <div className="flex flex-col gap-4">
       <div>
-        <div
-          className="flex justify-between text-xs mb-1"
-          style={{ color: "rgb(var(--text-secondary))" }}
-        >
-          <span>{done} completed</span>
-          <span>{percent}%</span>
+        <div className="flex justify-between text-xs mb-1.5" style={{ color: "var(--color-ink-2)" }}>
+          <span>
+            <span className="tabular-nums">{done}</span> of{" "}
+            <span className="tabular-nums">{total}</span> issues done
+          </span>
+          <span className="tabular-nums">{percent}%</span>
         </div>
         <div
-          className="w-full h-2 rounded-full overflow-hidden"
-          style={{ backgroundColor: "rgb(var(--surface-alt))" }}
+          className="meter"
+          role="progressbar"
+          aria-valuenow={percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Issues done"
         >
-          <div
-            className="h-full rounded-full"
-            style={{
-              width: `${percent}%`,
-              backgroundColor: "rgb(var(--success))",
-            }}
-          />
+          <span style={{ width: `${percent}%` }} />
         </div>
       </div>
 
-      {/* Stats row */}
-      <div className="flex gap-4">
-        <div>
-          <p
-            className="text-lg font-bold"
-            style={{ color: "rgb(var(--success))" }}
-          >
-            {done}
-          </p>
-          <p className="text-xs" style={{ color: "rgb(var(--text-tertiary))" }}>
-            Done
-          </p>
-        </div>
-        <div>
-          <p
-            className="text-lg font-bold"
-            style={{ color: "rgb(var(--warning))" }}
-          >
-            {incomplete}
-          </p>
-          <p className="text-xs" style={{ color: "rgb(var(--text-tertiary))" }}>
-            Moved to backlog
-          </p>
-        </div>
-        <div>
-          <p
-            className="text-lg font-bold"
-            style={{ color: "rgb(var(--text-primary))" }}
-          >
-            {total}
-          </p>
-          <p className="text-xs" style={{ color: "rgb(var(--text-tertiary))" }}>
-            Total
-          </p>
-        </div>
-      </div>
+      <dl className="grid grid-cols-3 gap-4">
+        {stats.map((stat) => (
+          // dt before dd for valid markup; flex-col-reverse puts the figure on top
+          <div key={stat.label} className="flex flex-col-reverse">
+            <dt className="text-xs mt-0.5" style={{ color: "var(--color-muted)" }}>
+              {stat.label}
+            </dt>
+            <dd className="fig text-xl" style={{ color: stat.color }}>
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }

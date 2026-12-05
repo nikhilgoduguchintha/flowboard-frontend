@@ -39,7 +39,7 @@ export function FormOptionsGate({
         aria-live="polite"
       >
         <Spinner size="md" />
-        <span className="text-sm" style={{ color: "rgb(var(--text-tertiary))" }}>
+        <span className="text-sm" style={{ color: "var(--text-tertiary)" }}>
           Loading form…
         </span>
       </div>

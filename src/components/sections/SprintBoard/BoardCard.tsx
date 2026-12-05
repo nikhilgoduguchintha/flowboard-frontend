@@ -4,11 +4,11 @@ import type { Issue } from "../../../types";
 
 interface BoardCardProps {
   issue: Issue;
-  projectKey: string;
+  projectId: string;
   onClick: () => void;
 }
 
-export function BoardCard({ issue, projectKey, onClick }: BoardCardProps) {
+export function BoardCard({ issue, projectId, onClick }: BoardCardProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: issue.id,
   });
@@ -22,7 +22,7 @@ export function BoardCard({ issue, projectKey, onClick }: BoardCardProps) {
     >
       <IssueCard
         issue={issue}
-        projectKey={projectKey}
+        projectId={projectId}
         onClick={onClick}
         dragging={isDragging}
       />

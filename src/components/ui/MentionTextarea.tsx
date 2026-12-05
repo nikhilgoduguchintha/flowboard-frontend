@@ -146,12 +146,7 @@ export function MentionTextarea({
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         aria-activedescendant={open ? optionId(highlighted) : undefined}
-        className="w-full px-3 py-2 text-sm rounded-lg resize-none"
-        style={{
-          backgroundColor: "rgb(var(--surface))",
-          color: "rgb(var(--text-primary))",
-          border: "1px solid rgb(var(--border))",
-        }}
+        className="field w-full resize-none"
       />
 
       {open && (
@@ -159,11 +154,8 @@ export function MentionTextarea({
           id={listId}
           role="listbox"
           aria-label="Mention a project member"
-          className="absolute left-0 right-0 top-full mt-1 z-20 py-1 rounded-lg shadow-lg overflow-hidden"
-          style={{
-            backgroundColor: "rgb(var(--surface))",
-            border: "1px solid rgb(var(--border))",
-          }}
+          className="stock-card absolute left-0 right-0 top-full mt-1 z-20 py-1 overflow-hidden"
+          style={{ boxShadow: "var(--edge-stock), var(--cast-stock-lift)" }}
         >
           {suggestions.map((c, i) => (
             <li
@@ -181,7 +173,7 @@ export function MentionTextarea({
               className="flex items-center gap-2 px-3 py-1.5 cursor-pointer text-sm"
               style={{
                 backgroundColor:
-                  i === highlighted ? "rgb(var(--accent-light))" : undefined,
+                  i === highlighted ? "var(--color-paper-3)" : undefined,
               }}
             >
               <Avatar
@@ -190,8 +182,8 @@ export function MentionTextarea({
                 avatarUrl={c.avatarUrl}
                 size="sm"
               />
-              <span style={{ color: "rgb(var(--text-primary))" }}>{c.name}</span>
-              <span style={{ color: "rgb(var(--text-tertiary))" }}>
+              <span style={{ color: "var(--text-primary)" }}>{c.name}</span>
+              <span style={{ color: "var(--text-tertiary)" }}>
                 @{c.handle}
               </span>
             </li>

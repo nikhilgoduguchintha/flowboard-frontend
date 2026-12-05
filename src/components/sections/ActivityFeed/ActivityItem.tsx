@@ -1,3 +1,4 @@
+import { Activity, FileText, Flag, MessageSquare, UserRound, type LucideIcon } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { STATUS_LABELS } from "../../../utils/statusColors";
 import type { IssueStatus } from "../../../types";
@@ -90,40 +91,34 @@ function getActivityLabel(event: ActivityEvent, lookups: ActivityLookups): strin
   }
 }
 
-function getActivityIcon(tableName: string): string {
-  switch (tableName) {
-    case "issues":
-      return "📋";
-    case "sprints":
-      return "🏃";
-    case "comments":
-      return "💬";
-    case "project_members":
-      return "👤";
-    default:
-      return "📌";
-  }
-}
+// Looked up from a constant map (not created per render), per React Compiler rules
+const ACTIVITY_ICONS: Record<string, LucideIcon> = {
+  issues: FileText,
+  sprints: Flag,
+  comments: MessageSquare,
+  project_members: UserRound,
+};
 
 export function ActivityItem({ event, lookups }: ActivityItemProps) {
   const tableName = event.payload?.table_name;
+  const Icon = ACTIVITY_ICONS[tableName] ?? Activity;
 
   return (
     <div
       className="flex items-start gap-3 px-4 py-3"
-      style={{ borderBottom: "1px solid rgb(var(--border))" }}
+      style={{ borderBottom: "1px solid var(--color-rule)" }}
     >
-      <span className="text-base flex-shrink-0 mt-0.5">
-        {getActivityIcon(tableName)}
-      </span>
+      <Icon
+        className="w-4 h-4 flex-shrink-0 mt-0.5"
+        strokeWidth={1.75}
+        style={{ color: "var(--color-muted)" }}
+        aria-hidden="true"
+      />
       <div className="flex-1 min-w-0">
-        <p className="text-sm" style={{ color: "rgb(var(--text-primary))" }}>
+        <p className="text-sm" style={{ color: "var(--text-primary)" }}>
           {getActivityLabel(event, lookups)}
         </p>
-        <p
-          className="text-xs mt-0.5"
-          style={{ color: "rgb(var(--text-tertiary))" }}
-        >
+        <p className="text-xs mt-0.5" style={{ color: "var(--color-muted)" }}>
           {formatDistanceToNow(new Date(event.created_at), { addSuffix: true })}
         </p>
       </div>

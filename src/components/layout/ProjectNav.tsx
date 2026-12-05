@@ -21,23 +21,22 @@ export function ProjectNav({ projectId: _ }: ProjectNavProps) {
   return (
     <div
       className="flex items-center gap-1 px-4"
-      style={{ borderTop: "1px solid rgb(var(--border))" }}
+      style={{ borderTop: "1px solid var(--border)" }}
     >
       {TABS.map((tab) => (
         <button
           key={tab.key}
           onClick={() => setView(tab.key)}
+          aria-current={view === tab.key ? "page" : undefined}
           className={cn(
-            "px-3 py-2 text-sm font-medium transition-colors",
+            "row-btn px-3 py-2.5 text-sm font-medium rounded-t-md",
             "border-b-2 -mb-px"
           )}
           style={{
             borderBottomColor:
-              view === tab.key ? "rgb(var(--accent))" : "transparent",
+              view === tab.key ? "var(--color-ink)" : "transparent",
             color:
-              view === tab.key
-                ? "rgb(var(--accent))"
-                : "rgb(var(--text-secondary))",
+              view === tab.key ? "var(--color-ink)" : "var(--color-muted)",
           }}
         >
           {tab.label}

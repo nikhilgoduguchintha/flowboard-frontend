@@ -20,23 +20,14 @@ export function SprintCompletion({ projectId }: SprintCompletionProps) {
   const { mutate: closeSprint, isPending } = useCloseSprint(projectId);
   const activeSprint = sprints?.find((s) => s.status === "active");
 
-  if (isLoading) return <Skeleton className="h-32 mx-4 mt-4 rounded-xl" />;
+  if (isLoading) return <Skeleton className="h-32 mx-4 mt-4 rounded-lg" />;
 
   return (
-    <div
-      className="mx-4 mt-4 rounded-xl p-5"
-      style={{
-        backgroundColor: "rgb(var(--surface))",
-        border: "1px solid rgb(var(--border))",
-      }}
-    >
+    <section className="stock-card mx-4 mt-4 p-5" aria-labelledby="sprint-completion">
       <div className="flex items-center justify-between mb-4">
-        <p
-          className="text-sm font-semibold"
-          style={{ color: "rgb(var(--text-primary))" }}
-        >
-          Sprint Completion
-        </p>
+        <h2 id="sprint-completion" className="text-base font-semibold" style={{ color: "var(--color-ink)" }}>
+          Sprint completion
+        </h2>
 
         {activeSprint && (
           <Button
@@ -51,6 +42,6 @@ export function SprintCompletion({ projectId }: SprintCompletionProps) {
       </div>
 
       {issues && <CompletionStats issues={issues} />}
-    </div>
+    </section>
   );
 }

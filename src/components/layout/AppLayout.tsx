@@ -8,7 +8,7 @@ export function AppLayout() {
   return (
     <div
       className="flex h-screen overflow-hidden"
-      style={{ backgroundColor: "rgb(var(--background))" }}
+      style={{ backgroundColor: "var(--background)" }}
     >
       {/* Sidebar */}
       <Sidebar />
@@ -33,12 +33,11 @@ export function AppLayout() {
         toastOptions={{
           duration: 4000,
           style: {
-            borderRadius: "8px",
-            fontSize: "14px",
-            backgroundColor: "rgb(var(--surface))",
-            color: "rgb(var(--text-primary))",
-            border: "1px solid rgb(var(--border))",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+            borderRadius: "var(--radius-card)",
+            fontSize: "var(--text-sm)",
+            backgroundColor: "var(--color-cotton)",
+            color: "var(--color-print)",
+            boxShadow: "var(--edge-stock), var(--cast-stock-lift)",
           },
         }}
       />

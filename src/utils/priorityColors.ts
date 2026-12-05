@@ -1,3 +1,4 @@
+import { ChevronsUp, ChevronUp, Equal, ChevronDown, type LucideIcon } from "lucide-react";
 import type { IssuePriority } from "../types";
 
 interface ColorSet {
@@ -7,31 +8,39 @@ interface ColorSet {
   icon: string;
 }
 
+// Urgency reads from the icon's shape first; colour only marks the top two.
 const PRIORITY_COLORS: Record<IssuePriority, ColorSet> = {
   critical: {
-    bg: "#FEE2E2",
-    text: "#DC2626",
-    border: "#FECACA",
-    icon: "#EF4444",
+    bg: "var(--error-light)",
+    text: "var(--color-error)",
+    border: "color-mix(in oklab, var(--color-error) 35%, transparent)",
+    icon: "var(--color-error)",
   },
   high: {
-    bg: "#FFEDD5",
-    text: "#C2410C",
-    border: "#FED7AA",
-    icon: "#F97316",
+    bg: "var(--warning-light)",
+    text: "var(--color-warning)",
+    border: "color-mix(in oklab, var(--color-warning) 40%, transparent)",
+    icon: "var(--color-warning)",
   },
   medium: {
-    bg: "#FEF3C7",
-    text: "#B45309",
-    border: "#FDE68A",
-    icon: "#F59E0B",
+    bg: "transparent",
+    text: "var(--color-muted)",
+    border: "var(--color-rule-2)",
+    icon: "var(--color-muted)",
   },
   low: {
-    bg: "#F1F5F9",
-    text: "#475569",
-    border: "#CBD5E1",
-    icon: "#6B7280",
+    bg: "transparent",
+    text: "var(--color-muted)",
+    border: "var(--color-rule)",
+    icon: "var(--color-rule-2)",
   },
+};
+
+export const PRIORITY_ICONS: Record<IssuePriority, LucideIcon> = {
+  critical: ChevronsUp,
+  high: ChevronUp,
+  medium: Equal,
+  low: ChevronDown,
 };
 
 export function getPriorityColors(priority: IssuePriority): ColorSet {

@@ -15,7 +15,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return (
       <div
         className="flex items-center justify-center min-h-screen"
-        style={{ backgroundColor: "rgb(var(--background))" }}
+        style={{ backgroundColor: "var(--background)" }}
       >
         <Spinner size="lg" />
       </div>
@@ -31,7 +31,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return (
       <div
         className="flex items-center justify-center min-h-screen p-6"
-        style={{ backgroundColor: "rgb(var(--background))" }}
+        style={{ backgroundColor: "var(--background)" }}
       >
         <PageError
           message="Couldn't load your profile. Check your connection and try again."

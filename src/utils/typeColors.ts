@@ -1,3 +1,4 @@
+import { Zap, BookOpen, SquareCheck, Bug, CornerDownRight, type LucideIcon } from "lucide-react";
 import type { IssueType } from "../types";
 
 interface ColorSet {
@@ -7,36 +8,37 @@ interface ColorSet {
   icon: string;
 }
 
+// Types are told apart by their icon. Only a bug carries a colour.
 const TYPE_COLORS: Record<IssueType, ColorSet> = {
   epic: {
-    bg: "#EDE9FE",
-    text: "#6D28D9",
-    border: "#DDD6FE",
-    icon: "#8B5CF6",
+    bg: "var(--color-paper-2)",
+    text: "var(--color-ink-2)",
+    border: "var(--color-rule)",
+    icon: "var(--color-muted)",
   },
   story: {
-    bg: "#DBEAFE",
-    text: "#1D4ED8",
-    border: "#BFDBFE",
-    icon: "#3B82F6",
+    bg: "var(--color-paper-2)",
+    text: "var(--color-ink-2)",
+    border: "var(--color-rule)",
+    icon: "var(--color-muted)",
   },
   task: {
-    bg: "#D1FAE5",
-    text: "#065F46",
-    border: "#A7F3D0",
-    icon: "#10B981",
+    bg: "var(--color-paper-2)",
+    text: "var(--color-ink-2)",
+    border: "var(--color-rule)",
+    icon: "var(--color-muted)",
   },
   bug: {
-    bg: "#FEE2E2",
-    text: "#DC2626",
-    border: "#FECACA",
-    icon: "#EF4444",
+    bg: "var(--error-light)",
+    text: "var(--color-error)",
+    border: "color-mix(in oklab, var(--color-error) 30%, transparent)",
+    icon: "var(--color-error)",
   },
   subtask: {
-    bg: "#F1F5F9",
-    text: "#475569",
-    border: "#CBD5E1",
-    icon: "#64748B",
+    bg: "var(--color-paper-2)",
+    text: "var(--color-ink-2)",
+    border: "var(--color-rule)",
+    icon: "var(--color-muted)",
   },
 };
 
@@ -52,10 +54,10 @@ export const TYPE_LABELS: Record<IssueType, string> = {
   subtask: "Subtask",
 };
 
-export const TYPE_ICONS: Record<IssueType, string> = {
-  epic: "⚡",
-  story: "📖",
-  task: "✅",
-  bug: "👁️‍🗨️",
-  subtask: "📌",
+export const TYPE_ICONS: Record<IssueType, LucideIcon> = {
+  epic: Zap,
+  story: BookOpen,
+  task: SquareCheck,
+  bug: Bug,
+  subtask: CornerDownRight,
 };

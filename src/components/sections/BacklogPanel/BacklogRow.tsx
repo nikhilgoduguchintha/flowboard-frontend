@@ -1,7 +1,11 @@
 import { Avatar } from "../../ui/Avatar";
 import { IssueKey } from "../../ui/IssueKey";
-import { getTypeColors } from "../../../utils/typeColors";
-import { getPriorityColors } from "../../../utils/priorityColors";
+import { getTypeColors, TYPE_ICONS, TYPE_LABELS } from "../../../utils/typeColors";
+import {
+  getPriorityColors,
+  PRIORITY_ICONS,
+  PRIORITY_LABELS,
+} from "../../../utils/priorityColors";
 import { getStatusColors, STATUS_LABELS } from "../../../utils/statusColors";
 import type { Issue } from "../../../types";
 
@@ -11,59 +15,52 @@ interface BacklogRowProps {
   onClick: () => void;
 }
 
+// One backlog row, 48px tall to match the virtualiser's estimate.
 export function BacklogRow({ issue, projectId, onClick }: BacklogRowProps) {
   const typeColors = getTypeColors(issue.type);
   const priorityColors = getPriorityColors(issue.priority);
   const statusColors = getStatusColors(issue.status);
+  const TypeIcon = TYPE_ICONS[issue.type];
+  const PriorityIcon = PRIORITY_ICONS[issue.priority];
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:opacity-80 transition-opacity"
-      style={{ borderBottom: "1px solid rgb(var(--border))" }}
+      className="row-btn flex items-center gap-3 w-full h-12 px-4 text-left"
+      style={{ borderBottom: "1px solid var(--color-rule)" }}
     >
-      {/* Type dot */}
-      <span
-        className="w-2 h-2 rounded-full flex-shrink-0"
-        style={{ backgroundColor: typeColors.icon }}
-        title={issue.type}
+      <TypeIcon
+        className="w-4 h-4 flex-shrink-0"
+        strokeWidth={1.75}
+        style={{ color: typeColors.icon }}
+        aria-label={TYPE_LABELS[issue.type]}
       />
 
-      {/* Issue key */}
       <IssueKey
-        projectKey={projectId.slice(0, 4).toUpperCase()}
+        projectId={projectId}
         issueNumber={issue.issue_number}
-        clickable={false}
-        className="flex-shrink-0"
+        className="flex-shrink-0 w-20"
       />
 
-      {/* Title */}
-      <span
-        className="flex-1 text-sm truncate"
-        style={{ color: "rgb(var(--text-primary))" }}
-      >
+      <span className="flex-1 text-sm truncate" style={{ color: "var(--color-ink)" }}>
         {issue.title}
       </span>
 
-      {/* Status */}
       <span
-        className="text-xs px-2 py-0.5 rounded-full flex-shrink-0 hidden sm:block"
-        style={{
-          backgroundColor: statusColors.bg,
-          color: statusColors.text,
-        }}
+        className="tag flex-shrink-0 hidden sm:inline-flex"
+        style={{ color: statusColors.text, borderColor: statusColors.border }}
       >
         {STATUS_LABELS[issue.status]}
       </span>
 
-      {/* Priority */}
-      <span
-        className="w-2 h-2 rounded-full flex-shrink-0"
-        style={{ backgroundColor: priorityColors.icon }}
-        title={issue.priority}
+      <PriorityIcon
+        className="w-4 h-4 flex-shrink-0"
+        strokeWidth={1.75}
+        style={{ color: priorityColors.icon }}
+        aria-label={`${PRIORITY_LABELS[issue.priority]} priority`}
       />
 
-      {/* Assignee */}
       {issue.assignee ? (
         <Avatar
           name={issue.assignee.name}
@@ -73,11 +70,12 @@ export function BacklogRow({ issue, projectId, onClick }: BacklogRowProps) {
           className="flex-shrink-0"
         />
       ) : (
-        <div
-          className="w-6 h-6 rounded-full border-2 border-dashed flex-shrink-0"
-          style={{ borderColor: "rgb(var(--border-strong))" }}
+        <span
+          className="w-6 h-6 rounded-full border border-dashed flex-shrink-0"
+          style={{ borderColor: "var(--color-rule-2)" }}
+          title="Unassigned"
         />
       )}
-    </div>
+    </button>
   );
 }

@@ -1,5 +1,6 @@
 import { useDroppable } from "@dnd-kit/core";
 import { BoardCard } from "./BoardCard";
+import { cn } from "../../../lib/utils";
 import type { Issue, IssueStatus } from "../../../types";
 
 interface BoardColumnProps {
@@ -20,43 +21,28 @@ export function BoardColumn({
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
-    <div className="flex flex-col w-64 flex-shrink-0">
-      <div className="flex items-center gap-2 mb-3">
-        <span
-          className="text-xs font-semibold uppercase tracking-wide"
-          style={{ color: "rgb(var(--text-secondary))" }}
-        >
+    <section className="flex flex-col w-64 flex-shrink-0" aria-label={`${label}, ${issues.length} issues`}>
+      {/* Column header */}
+      <div className="flex items-baseline gap-2 px-1 mb-3">
+        <h3 className="text-sm font-semibold" style={{ color: "var(--color-ink)" }}>
           {label}
-        </span>
-        <span
-          className="text-xs px-1.5 py-0.5 rounded-full"
-          style={{
-            backgroundColor: "rgb(var(--surface-alt))",
-            color: "rgb(var(--text-tertiary))",
-          }}
-        >
+        </h3>
+        <span className="fig text-xs" style={{ color: "var(--color-muted)" }}>
           {issues.length}
         </span>
       </div>
 
+      {/* Drop zone: a groove pressed into the paper */}
       <div
         ref={setNodeRef}
-        className="flex flex-col gap-2 flex-1 rounded-xl p-2 min-h-32 transition-colors"
-        style={{
-          backgroundColor: isOver
-            ? "rgb(var(--accent-light))"
-            : "rgb(var(--surface-alt))",
-          border: isOver
-            ? "2px dashed rgb(var(--accent))"
-            : "2px dashed transparent",
-        }}
+        className={cn(
+          "groove flex flex-col gap-2.5 flex-1 p-2 min-h-32",
+          isOver && "groove--over"
+        )}
       >
         {issues.length === 0 && (
           <div className="flex items-center justify-center h-20">
-            <p
-              className="text-xs"
-              style={{ color: "rgb(var(--text-tertiary))" }}
-            >
+            <p className="text-xs" style={{ color: "var(--color-muted)" }}>
               {isOver ? "Drop here" : "No issues"}
             </p>
           </div>
@@ -66,11 +52,11 @@ export function BoardColumn({
           <BoardCard
             key={issue.id}
             issue={issue}
-            projectKey={projectId.slice(0, 4).toUpperCase()}
+            projectId={projectId}
             onClick={() => onIssueClick(issue.id)}
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

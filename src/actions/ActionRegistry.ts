@@ -1,5 +1,6 @@
 import { queryClient } from "../lib/queryClient";
 import toast from "react-hot-toast";
+import { toastIcons } from "../lib/toastIcons";
 import type { ToastType } from "../types";
 
 // ─── Action Types ─────────────────────────────────────────────────────────────
@@ -164,7 +165,7 @@ export const ActionRegistry = {
             toast.loading(action.message);
             break;
           default:
-            toast(action.message, { icon: "ℹ️" });
+            toast(action.message, { icon: toastIcons.info });
             break;
         }
         break;
@@ -172,7 +173,7 @@ export const ActionRegistry = {
 
       case "notify_mentions": {
         toast(action.message, {
-          icon: "🔔",
+          icon: toastIcons.mention,
           duration: 6000,
           id: action.toastId as string | undefined,
         });

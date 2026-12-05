@@ -19,6 +19,8 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { IssueCard } from "../../ui/IssueCard";
+import { CalendarDays, Clock, Plus, TriangleAlert } from "lucide-react";
+import { differenceInCalendarDays, format, parseISO, startOfDay } from "date-fns";
 
 interface SprintBoardProps {
   projectId: string;
@@ -26,43 +28,46 @@ interface SprintBoardProps {
 }
 
 const COLUMNS: { status: IssueStatus; label: string }[] = [
-  { status: "todo", label: "Todo" },
-  { status: "in_progress", label: "In Progress" },
-  { status: "in_review", label: "In Review" },
+  { status: "todo", label: "To do" },
+  { status: "in_progress", label: "In progress" },
+  { status: "in_review", label: "In review" },
   { status: "done", label: "Done" },
 ];
 
 // ─── Sprint Meta ──────────────────────────────────────────────────────────────
 
+// Sprint dates are plain dates ("2026-03-07"). parseISO reads them as local
+// dates; new Date() would read them as UTC midnight, which shifts them a day
+// in some time zones and ends the sprint at the start of its last day.
 function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+  return format(parseISO(dateStr), "MMM d");
 }
 
-function getTimeRemaining(endDate: string): string {
-  const now = new Date();
-  const end = new Date(endDate);
-  const diffMs = end.getTime() - now.getTime();
+type SprintTiming =
+  | { kind: "running"; label: string; tone: "muted" | "warning" }
+  | { kind: "overrun"; label: string; daysPast: number };
 
-  if (diffMs <= 0) return "Ended";
+// A sprint stays active until a manager closes it, even after its end date.
+// The end date counts as a working day: the sprint runs until it is over.
+function getSprintTiming(endDate: string): SprintTiming {
+  const today = startOfDay(new Date());
+  const end = startOfDay(parseISO(endDate));
+  const daysLeft = differenceInCalendarDays(end, today);
 
-  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-
-  if (days > 0) return `${days}d left`;
-  if (hours > 0) return `${hours}h left`;
-  return "Ending soon";
-}
-
-function getTimeRemainingColor(endDate: string): string {
-  const diffMs = new Date(endDate).getTime() - Date.now();
-  const days = diffMs / (1000 * 60 * 60 * 24);
-
-  if (days <= 0) return "rgb(var(--error))";
-  if (days <= 2) return "rgb(var(--warning))";
-  return "rgb(var(--success))";
+  if (daysLeft < 0) {
+    const daysPast = -daysLeft;
+    return {
+      kind: "overrun",
+      daysPast,
+      label: `Past end date by ${daysPast} ${daysPast === 1 ? "day" : "days"}`,
+    };
+  }
+  if (daysLeft === 0) return { kind: "running", label: "Last day", tone: "warning" };
+  return {
+    kind: "running",
+    label: `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`,
+    tone: daysLeft <= 2 ? "warning" : "muted",
+  };
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -125,53 +130,64 @@ export function SprintBoard({ projectId, sprintStatus }: SprintBoardProps) {
     <div className="flex flex-col h-full">
       {/* Board toolbar */}
       <div
-        className="flex items-center justify-between px-4 py-3 flex-shrink-0"
-        style={{ borderBottom: "1px solid rgb(var(--border))" }}
+        className="flex items-center justify-between gap-4 px-4 py-3 flex-shrink-0"
+        style={{ borderBottom: "1px solid var(--color-rule)" }}
       >
         <div className="flex items-center gap-3 flex-wrap">
           {/* Title + status */}
           <div className="flex items-center gap-2">
-            <span
-              className="text-sm font-medium"
-              style={{ color: "rgb(var(--text-primary))" }}
-            >
-              {activeSprint?.name ?? "Sprint Board"}
-            </span>
-            <span
-              className="text-xs px-2 py-0.5 rounded-full"
-              style={{
-                backgroundColor: "rgb(var(--accent-light))",
-                color: "rgb(var(--accent))",
-              }}
-            >
-              {sprintStatus}
+            <h2 className="text-base font-semibold" style={{ color: "var(--color-ink)" }}>
+              {activeSprint?.name ?? "Sprint board"}
+            </h2>
+            <span className="tag" style={{ color: "var(--color-ink-2)", borderColor: "var(--color-ink-2)" }}>
+              {sprintStatus.charAt(0).toUpperCase() + sprintStatus.slice(1)}
             </span>
           </div>
 
           {/* Sprint dates + time remaining */}
           {activeSprint?.start_date && activeSprint?.end_date && (
-            <div className="flex items-center gap-2">
-              <span
-                className="text-xs"
-                style={{ color: "rgb(var(--text-tertiary))" }}
-              >
-                📅 {formatDate(activeSprint.start_date)} →{" "}
-                {formatDate(activeSprint.end_date)}
+            <div className="flex items-center gap-3 text-xs" style={{ color: "var(--color-muted)" }}>
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <span className="tabular-nums">
+                  {formatDate(activeSprint.start_date)} to {formatDate(activeSprint.end_date)}
+                </span>
               </span>
-              <span
-                className="text-xs font-medium px-2 py-0.5 rounded-full"
-                style={{
-                  backgroundColor: "rgb(var(--surface-alt))",
-                  color: getTimeRemainingColor(activeSprint.end_date),
-                }}
-              >
-                ⏱ {getTimeRemaining(activeSprint.end_date)}
-              </span>
+              {(() => {
+                const timing = getSprintTiming(activeSprint.end_date);
+                if (timing.kind === "overrun") {
+                  return (
+                    <span
+                      className="tag"
+                      style={{ color: "var(--color-warning)", borderColor: "var(--color-warning)" }}
+                      title="This sprint is still open. A project manager needs to close it."
+                    >
+                      <TriangleAlert className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      {timing.label}
+                    </span>
+                  );
+                }
+                return (
+                  <span
+                    className="inline-flex items-center gap-1.5 font-medium"
+                    style={{
+                      color: timing.tone === "warning" ? "var(--color-warning)" : "var(--color-muted)",
+                    }}
+                  >
+                    <Clock className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    {timing.label}
+                  </span>
+                );
+              })()}
             </div>
           )}
         </div>
 
-        <Button size="sm" onClick={() => setCreateOpen(true)}>
+        <Button
+          size="sm"
+          leftIcon={<Plus className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
+          onClick={() => setCreateOpen(true)}
+        >
           Add issue
         </Button>
       </div>
@@ -199,7 +215,7 @@ export function SprintBoard({ projectId, sprintStatus }: SprintBoardProps) {
           {activeIssue && (
             <IssueCard
               issue={activeIssue}
-              projectKey={projectId.slice(0, 4).toUpperCase()}
+              projectId={projectId}
               dragging
             />
           )}

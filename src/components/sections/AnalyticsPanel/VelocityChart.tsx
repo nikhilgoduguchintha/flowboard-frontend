@@ -17,67 +17,59 @@ export function VelocityChart({ sprints, issues }: VelocityChartProps) {
 
   if (closed.length === 0) {
     return (
-      <div
-        className="rounded-xl p-4"
-        style={{
-          backgroundColor: "rgb(var(--surface))",
-          border: "1px solid rgb(var(--border))",
-        }}
-      >
-        <p
-          className="text-xs font-medium mb-4"
-          style={{ color: "rgb(var(--text-tertiary))" }}
-        >
+      <section className="stock-card p-4" aria-label="Velocity">
+        <h3 className="text-sm font-semibold mb-2" style={{ color: "var(--color-ink)" }}>
           Velocity
+        </h3>
+        <p className="text-sm" style={{ color: "var(--color-muted)" }}>
+          Close a sprint to start tracking velocity
         </p>
-        <p className="text-sm" style={{ color: "rgb(var(--text-tertiary))" }}>
-          No completed sprints yet
-        </p>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div
-      className="rounded-xl p-4"
-      style={{
-        backgroundColor: "rgb(var(--surface))",
-        border: "1px solid rgb(var(--border))",
-      }}
-    >
-      <p
-        className="text-xs font-medium mb-4"
-        style={{ color: "rgb(var(--text-tertiary))" }}
-      >
-        Velocity — last {closed.length} sprints
-      </p>
-
-      <div className="flex items-end gap-2 h-24">
-        {closed.map((sprint, i) => (
-          <div
-            key={sprint.id}
-            className="flex flex-col items-center gap-1 flex-1"
-          >
-            <div
-              className="w-full rounded-t-sm"
-              title={`${completedPoints(sprint.id)} pts completed`}
-              style={{
-                height: `${(completedPoints(sprint.id) / maxPoints) * 100}%`,
-                backgroundColor:
-                  i === closed.length - 1
-                    ? "rgb(var(--accent))"
-                    : "rgb(var(--surface-alt))",
-              }}
-            />
-            <span
-              className="text-xs truncate w-full text-center"
-              style={{ color: "rgb(var(--text-tertiary))" }}
-            >
-              {sprint.name.replace("Sprint ", "S")}
-            </span>
-          </div>
-        ))}
+    <section className="stock-card p-4" aria-label="Velocity">
+      <div className="flex items-baseline justify-between gap-3 mb-4">
+        <h3 className="text-sm font-semibold" style={{ color: "var(--color-ink)" }}>
+          Velocity
+        </h3>
+        <span className="text-xs" style={{ color: "var(--color-muted)" }}>
+          Points done, last <span className="tabular-nums">{closed.length}</span>{" "}
+          {closed.length === 1 ? "sprint" : "sprints"}
+        </span>
       </div>
-    </div>
+
+      {/* The latest sprint is ink; earlier ones step back */}
+      <ul className="flex items-end gap-2 h-28">
+        {closed.map((sprint, i) => {
+          const points = completedPoints(sprint.id);
+          const latest = i === closed.length - 1;
+          return (
+            <li key={sprint.id} className="flex flex-col items-center gap-1 flex-1 h-full">
+              <span className="fig text-xs" style={{ color: latest ? "var(--color-ink)" : "var(--color-muted)" }}>
+                {points}
+              </span>
+              <div className="flex-1 w-full flex items-end">
+                <div
+                  className="w-full rounded-t"
+                  title={`${sprint.name}: ${points} points completed`}
+                  style={{
+                    height: `${Math.max(2, (points / maxPoints) * 100)}%`,
+                    backgroundColor: latest ? "var(--color-ink-2)" : "var(--color-rule-2)",
+                  }}
+                />
+              </div>
+              <span
+                className="text-xs truncate w-full text-center"
+                style={{ color: "var(--color-muted)" }}
+              >
+                {sprint.name}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

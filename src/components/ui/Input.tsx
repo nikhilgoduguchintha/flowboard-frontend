@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, useId } from "react";
 import { cn } from "../../lib/utils";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -10,7 +10,10 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, hint, leftIcon, className, id, ...props }, ref) => {
-    const inputId = id ?? label?.toLowerCase().replace(/\s+/g, "-");
+    const autoId = useId();
+    const inputId = id ?? autoId;
+    const noteId = `${inputId}-note`;
+    const note = error ?? hint;
 
     return (
       <div className="flex flex-col gap-1.5">
@@ -18,7 +21,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <label
             htmlFor={inputId}
             className="text-sm font-medium"
-            style={{ color: "rgb(var(--text-primary))" }}
+            style={{ color: "var(--color-ink)" }}
           >
             {label}
           </label>
@@ -27,8 +30,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         <div className="relative">
           {leftIcon && (
             <div
-              className="absolute left-3 top-1/2 -translate-y-1/2"
-              style={{ color: "rgb(var(--text-tertiary))" }}
+              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              style={{ color: "var(--color-muted)" }}
+              aria-hidden="true"
             >
               {leftIcon}
             </div>
@@ -37,32 +41,20 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             id={inputId}
-            className={cn(
-              "w-full rounded-lg text-sm transition-colors",
-              "focus:outline-2",
-              leftIcon ? "pl-9 pr-3 py-2" : "px-3 py-2",
-              className
-            )}
-            style={{
-              backgroundColor: "rgb(var(--surface))",
-              color: "rgb(var(--text-primary))",
-              border: error
-                ? "1px solid rgb(var(--error))"
-                : "1px solid rgb(var(--border))",
-            }}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={note ? noteId : undefined}
+            className={cn("field w-full", leftIcon && "pl-9", className)}
             {...props}
           />
         </div>
 
-        {error && (
-          <p className="text-xs" style={{ color: "rgb(var(--error))" }}>
-            {error}
-          </p>
-        )}
-
-        {hint && !error && (
-          <p className="text-xs" style={{ color: "rgb(var(--text-tertiary))" }}>
-            {hint}
+        {note && (
+          <p
+            id={noteId}
+            className="text-xs"
+            style={{ color: error ? "var(--color-error)" : "var(--color-muted)" }}
+          >
+            {note}
           </p>
         )}
       </div>

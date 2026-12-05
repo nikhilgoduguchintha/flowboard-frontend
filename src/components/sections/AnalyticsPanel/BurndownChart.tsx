@@ -10,23 +10,14 @@ interface BurndownChartProps {
 export function BurndownChart({ sprint, issues }: BurndownChartProps) {
   if (!sprint.start_date || !sprint.end_date) {
     return (
-      <div
-        className="rounded-xl p-4"
-        style={{
-          backgroundColor: "rgb(var(--surface))",
-          border: "1px solid rgb(var(--border))",
-        }}
-      >
-        <p
-          className="text-xs font-medium mb-4"
-          style={{ color: "rgb(var(--text-tertiary))" }}
-        >
-          Burndown Chart
+      <section className="stock-card p-4" aria-label="Burndown">
+        <h3 className="text-sm font-semibold mb-2" style={{ color: "var(--color-ink)" }}>
+          Burndown
+        </h3>
+        <p className="text-sm" style={{ color: "var(--color-muted)" }}>
+          Set start and end dates on the sprint to see its burndown
         </p>
-        <p className="text-sm" style={{ color: "rgb(var(--text-tertiary))" }}>
-          No sprint dates set
-        </p>
-      </div>
+      </section>
     );
   }
 
@@ -45,62 +36,49 @@ export function BurndownChart({ sprint, issues }: BurndownChartProps) {
     totalPoints > 0 ? Math.round((donePoints / totalPoints) * 100) : 0;
 
   return (
-    <div
-      className="rounded-xl p-4"
-      style={{
-        backgroundColor: "rgb(var(--surface))",
-        border: "1px solid rgb(var(--border))",
-      }}
-    >
-      <p
-        className="text-xs font-medium mb-4"
-        style={{ color: "rgb(var(--text-tertiary))" }}
-      >
-        Burndown — {sprint.name}
-      </p>
+    <section className="stock-card p-4" aria-label={`Burndown for ${sprint.name}`}>
+      <div className="flex items-baseline justify-between gap-3 mb-4">
+        <h3 className="text-sm font-semibold" style={{ color: "var(--color-ink)" }}>
+          Burndown
+        </h3>
+        <span className="text-xs truncate" style={{ color: "var(--color-muted)" }}>
+          {sprint.name}
+        </span>
+      </div>
 
-      {/* Simple progress visual */}
-      <div className="space-y-3">
-        <div
-          className="flex justify-between text-xs"
-          style={{ color: "rgb(var(--text-secondary))" }}
-        >
-          <span>{donePoints} pts done</span>
-          <span>{remaining} pts left</span>
+      <div className="flex flex-col gap-3">
+        <div className="flex justify-between text-xs" style={{ color: "var(--color-ink-2)" }}>
+          <span><span className="tabular-nums">{donePoints}</span> pts done</span>
+          <span><span className="tabular-nums">{remaining}</span> pts left</span>
         </div>
 
         <div
-          className="w-full h-2 rounded-full overflow-hidden"
-          style={{ backgroundColor: "rgb(var(--surface-alt))" }}
+          className="meter"
+          role="progressbar"
+          aria-valuenow={progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Points completed"
         >
-          <div
-            className="h-full rounded-full transition-all"
-            style={{
-              width: `${progress}%`,
-              backgroundColor: "rgb(var(--accent))",
-            }}
-          />
+          <span style={{ width: `${progress}%` }} />
+        </div>
+
+        <div className="flex justify-between text-xs" style={{ color: "var(--color-muted)" }}>
+          <span><span className="tabular-nums">{progress}%</span> complete</span>
+          <span>On the ideal line: <span className="tabular-nums">{Math.round(ideal)}</span> pts left</span>
         </div>
 
         <div
-          className="flex justify-between text-xs"
-          style={{ color: "rgb(var(--text-tertiary))" }}
+          className="flex justify-between text-xs pt-2"
+          style={{ color: "var(--color-muted)", borderTop: "1px solid var(--color-rule)" }}
         >
-          <span>{progress}% complete</span>
-          <span>Ideal: {Math.round(ideal)} pts remaining</span>
-        </div>
-
-        <div
-          className="flex justify-between text-xs pt-1"
-          style={{ color: "rgb(var(--text-tertiary))" }}
-        >
-          <span>{format(startDate, "MMM d")}</span>
+          <span className="tabular-nums">{format(startDate, "MMM d")}</span>
           <span>
-            Day {elapsed} of {totalDays}
+            Day <span className="tabular-nums">{elapsed}</span> of <span className="tabular-nums">{totalDays}</span>
           </span>
-          <span>{format(endDate, "MMM d")}</span>
+          <span className="tabular-nums">{format(endDate, "MMM d")}</span>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

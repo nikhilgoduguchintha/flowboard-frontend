@@ -1,47 +1,29 @@
-import { useNavigate } from "react-router-dom";
 import { cn } from "../../lib/utils";
+import { useProject } from "../../hooks/useProject";
 import { formatIssueKey } from "../../utils/issueKey";
 
 interface IssueKeyProps {
-  projectKey: string;
+  /** The issue's project; its real key (e.g. FLOW) is read from the cached project */
+  projectId: string;
   issueNumber: number;
-  clickable?: boolean;
   className?: string;
 }
 
-export function IssueKey({
-  projectKey,
-  issueNumber,
-  clickable = true,
-  className,
-}: IssueKeyProps) {
-  const navigate = useNavigate();
-  const key = formatIssueKey(projectKey, issueNumber);
-
-  if (!clickable) {
-    return (
-      <span
-        className={cn("text-xs font-mono font-medium", className)}
-        style={{ color: "rgb(var(--text-tertiary))" }}
-      >
-        {key}
-      </span>
-    );
-  }
+// Shows an issue's key, e.g. FLOW-12. The project query is already cached by
+// the project page, so this does not add a request; until the key is known
+// it shows #12 rather than a made-up prefix.
+export function IssueKey({ projectId, issueNumber, className }: IssueKeyProps) {
+  const { data: project } = useProject(projectId);
+  const key = project?.key
+    ? formatIssueKey(project.key, issueNumber)
+    : `#${issueNumber}`;
 
   return (
-    <button
-      onClick={(e) => {
-        e.stopPropagation();
-        navigate(`/issue/${key}`);
-      }}
-      className={cn(
-        "text-xs font-mono font-medium transition-colors hover:underline",
-        className
-      )}
-      style={{ color: "rgb(var(--accent))" }}
+    <span
+      className={cn("fig text-xs", className)}
+      style={{ color: "var(--color-muted)" }}
     >
       {key}
-    </button>
+    </span>
   );
 }

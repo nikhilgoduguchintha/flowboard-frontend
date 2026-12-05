@@ -1,60 +1,23 @@
 import { useNavigate } from "react-router-dom";
+import { Button } from "../ui/Button";
+import { ErrorPage } from "./ErrorPage";
 
 export function NotFound() {
   const navigate = useNavigate();
 
   return (
-    <div
-      className="flex items-center justify-center min-h-screen"
-      style={{ backgroundColor: "rgb(var(--background))" }}
-    >
-      <div className="text-center max-w-md w-full mx-4">
-        {/* 404 */}
-        <p
-          className="text-8xl font-bold mb-4"
-          style={{ color: "rgb(var(--border-strong))" }}
-        >
-          404
-        </p>
-
-        <h1
-          className="text-2xl font-semibold mb-3"
-          style={{ color: "rgb(var(--text-primary))" }}
-        >
-          Page not found
-        </h1>
-
-        <p
-          className="text-sm mb-8"
-          style={{ color: "rgb(var(--text-secondary))" }}
-        >
-          The page you are looking for does not exist or may have been moved.
-        </p>
-
-        <div className="flex gap-3 justify-center">
-          <button
-            onClick={() => navigate(-1)}
-            className="px-4 py-2 rounded-lg text-sm font-medium"
-            style={{
-              backgroundColor: "rgb(var(--surface))",
-              color: "rgb(var(--text-primary))",
-              border: "1px solid rgb(var(--border))",
-            }}
-          >
+    <ErrorPage
+      code="404"
+      title="Page not found"
+      message="This page doesn't exist, or it has moved. Check the link, or head back."
+      actions={
+        <>
+          <Button variant="secondary" onClick={() => navigate(-1)}>
             Go back
-          </button>
-          <button
-            onClick={() => navigate("/dashboard")}
-            className="px-4 py-2 rounded-lg text-sm font-medium"
-            style={{
-              backgroundColor: "rgb(var(--accent))",
-              color: "#ffffff",
-            }}
-          >
-            Go to dashboard
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+          <Button onClick={() => navigate("/dashboard")}>Go to dashboard</Button>
+        </>
+      }
+    />
   );
 }

@@ -73,14 +73,11 @@ export function ActivityFeed({ projectId }: ActivityFeedProps) {
       {/* Header */}
       <div
         className="flex items-center px-4 py-3 flex-shrink-0"
-        style={{ borderBottom: "1px solid rgb(var(--border))" }}
+        style={{ borderBottom: "1px solid var(--border)" }}
       >
-        <span
-          className="text-sm font-medium"
-          style={{ color: "rgb(var(--text-primary))" }}
-        >
+        <h2 className="text-base font-semibold" style={{ color: "var(--color-ink)" }}>
           Activity
-        </span>
+        </h2>
       </div>
 
       {/* Content */}
@@ -100,7 +97,7 @@ export function ActivityFeed({ projectId }: ActivityFeedProps) {
 
       {!isLoading && !isError && (events?.length ?? 0) === 0 && (
         <div className="flex items-center justify-center flex-1">
-          <p className="text-sm" style={{ color: "rgb(var(--text-tertiary))" }}>
+          <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
             No activity yet
           </p>
         </div>

@@ -1,7 +1,9 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { AtSign } from "lucide-react";
+import { AuthShell } from "../components/layout/AuthShell";
 import { useAuth } from "../hooks/useAuth";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
@@ -82,130 +84,75 @@ export function Signup() {
   };
 
   return (
-    <div
-      className="flex items-center justify-center min-h-screen px-4 py-8"
-      style={{ backgroundColor: "rgb(var(--background))" }}
+    <AuthShell
+      title="Create your account"
+      subtitle="Plan sprints and track issues with your team"
+      footer={{ prompt: "Already have an account?", linkLabel: "Sign in", to: "/login" }}
     >
-      <div className="w-full max-w-sm">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <h1
-            className="text-2xl font-bold tracking-tight mb-1"
-            style={{ color: "rgb(var(--accent))" }}
-          >
-            FlowBoard
-          </h1>
-          <p
-            className="text-sm"
-            style={{ color: "rgb(var(--text-secondary))" }}
-          >
-            Create your account
-          </p>
-        </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <Input
+          label="Full name"
+          type="text"
+          autoComplete="name"
+          placeholder="Nikhil Goduguchintha"
+          error={errors.name?.message}
+          {...register("name")}
+        />
 
-        {/* Card */}
-        <div
-          className="rounded-xl p-6"
-          style={{
-            backgroundColor: "rgb(var(--surface))",
-            border: "1px solid rgb(var(--border))",
-          }}
-        >
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-4"
-          >
-            <Input
-              label="Full name"
-              type="text"
-              placeholder="Nikhil Goduguchintha"
-              error={errors.name?.message}
-              {...register("name")}
-            />
+        <Input
+          label="Username"
+          type="text"
+          autoComplete="username"
+          placeholder="nikhilg"
+          hint="3 to 20 lowercase letters, numbers, hyphens or underscores"
+          error={errors.userHandle?.message}
+          leftIcon={<AtSign className="w-3.5 h-3.5" strokeWidth={1.75} />}
+          {...register("userHandle")}
+        />
 
-            <Input
-              label="Username"
-              type="text"
-              placeholder="nikhilg"
-              hint="Letters, numbers, hyphens and underscores only"
-              error={errors.userHandle?.message}
-              leftIcon={<span className="text-xs">@</span>}
-              {...register("userHandle")}
-            />
+        <Input
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          error={errors.email?.message}
+          {...register("email")}
+        />
 
-            <Input
-              label="Email"
-              type="email"
-              placeholder="you@example.com"
-              error={errors.email?.message}
-              {...register("email")}
-            />
+        <Input
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          hint="At least 8 characters, with one capital letter and one number"
+          error={errors.password?.message}
+          {...register("password")}
+        />
 
-            <Input
-              label="Password"
-              type="password"
-              placeholder="••••••••"
-              hint="Min 8 characters, one uppercase, one number"
-              error={errors.password?.message}
-              {...register("password")}
-            />
+        <Input
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirmPassword?.message}
+          {...register("confirmPassword")}
+        />
 
-            <Input
-              label="Confirm password"
-              type="password"
-              placeholder="••••••••"
-              error={errors.confirmPassword?.message}
-              {...register("confirmPassword")}
-            />
+        {/* Manager toggle */}
+        <label className="flex items-start gap-3 cursor-pointer pt-1">
+          <input type="checkbox" className="check mt-0.5 flex-shrink-0" {...register("isManager")} />
+          <span>
+            <span className="block text-sm font-medium" style={{ color: "var(--color-ink)" }}>
+              I manage projects
+            </span>
+            <span className="block text-xs mt-0.5" style={{ color: "var(--color-muted)" }}>
+              Managers can create projects and run sprints
+            </span>
+          </span>
+        </label>
 
-            {/* Manager toggle */}
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                className="w-4 h-4 rounded accent-blue-600"
-                {...register("isManager")}
-              />
-              <div>
-                <p
-                  className="text-sm font-medium"
-                  style={{ color: "rgb(var(--text-primary))" }}
-                >
-                  I am a project manager
-                </p>
-                <p
-                  className="text-xs"
-                  style={{ color: "rgb(var(--text-tertiary))" }}
-                >
-                  Managers can create and manage projects
-                </p>
-              </div>
-            </label>
-
-            <Button
-              type="submit"
-              loading={isSubmitting}
-              className="w-full mt-2"
-            >
-              Create account
-            </Button>
-          </form>
-        </div>
-
-        {/* Login link */}
-        <p
-          className="text-center text-sm mt-4"
-          style={{ color: "rgb(var(--text-secondary))" }}
-        >
-          Already have an account?{" "}
-          <Link
-            to="/login"
-            className="font-medium hover:underline"
-            style={{ color: "rgb(var(--accent))" }}
-          >
-            Sign in
-          </Link>
-        </p>
-      </div>
-    </div>
+        <Button type="submit" size="lg" loading={isSubmitting} className="w-full mt-2">
+          Create account
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

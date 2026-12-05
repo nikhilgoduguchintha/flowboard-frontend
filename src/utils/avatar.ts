@@ -1,17 +1,9 @@
-// Deterministic color palette for avatars
-// Same handle always maps to same color
-const AVATAR_COLORS = [
-  { bg: "#EEF1FD", text: "#4F6BED" }, // accent blue
-  { bg: "#EDE9FE", text: "#7C3AED" }, // purple
-  { bg: "#D1FAE5", text: "#059669" }, // green
-  { bg: "#FEF3C7", text: "#D97706" }, // amber
-  { bg: "#FEE2E2", text: "#DC2626" }, // red
-  { bg: "#DBEAFE", text: "#1D4ED8" }, // blue
-  { bg: "#FCE7F3", text: "#BE185D" }, // pink
-  { bg: "#CCFBF1", text: "#0F766E" }, // teal
-  { bg: "#FEF9C3", text: "#A16207" }, // yellow
-  { bg: "#E0F2FE", text: "#0369A1" }, // sky
-];
+// Deterministic warm tints for avatars (tokens in globals.css)
+// Same handle always maps to same colour
+const AVATAR_COLORS = [1, 2, 3, 4, 5, 6].map((n) => ({
+  bg: `var(--avatar-${n}-bg)`,
+  text: `var(--avatar-${n}-ink)`,
+}));
 
 // Hash user handle to a consistent index
 function hashHandle(handle: string): number {

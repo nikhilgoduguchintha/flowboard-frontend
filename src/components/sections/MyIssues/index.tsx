@@ -27,23 +27,14 @@ export function MyIssues({ projectId }: MyIssuesProps) {
       {/* Header */}
       <div
         className="flex items-center justify-between px-4 py-3 flex-shrink-0"
-        style={{ borderBottom: "1px solid rgb(var(--border))" }}
+        style={{ borderBottom: "1px solid var(--color-rule)" }}
       >
-        <div className="flex items-center gap-2">
-          <span
-            className="text-sm font-medium"
-            style={{ color: "rgb(var(--text-primary))" }}
-          >
-            My Issues
-          </span>
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-base font-semibold" style={{ color: "var(--color-ink)" }}>
+            My issues
+          </h2>
           {!isLoading && (
-            <span
-              className="text-xs px-2 py-0.5 rounded-full"
-              style={{
-                backgroundColor: "rgb(var(--surface-alt))",
-                color: "rgb(var(--text-tertiary))",
-              }}
-            >
+            <span className="fig text-xs" style={{ color: "var(--color-muted)" }}>
               {issues?.length ?? 0}
             </span>
           )}
@@ -69,13 +60,13 @@ export function MyIssues({ projectId }: MyIssuesProps) {
         <div className="flex flex-col items-center justify-center py-10">
           <p
             className="text-sm font-medium mb-1"
-            style={{ color: "rgb(var(--text-primary))" }}
+            style={{ color: "var(--text-primary)" }}
           >
             No issues assigned to you
           </p>
           <p
             className="text-sm"
-            style={{ color: "rgb(var(--text-secondary))" }}
+            style={{ color: "var(--text-secondary)" }}
           >
             Issues assigned to you will appear here
           </p>

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
+import { Pencil, Trash2, X } from "lucide-react";
 import { issuesApi } from "../api/issues.api";
 import { commentsApi } from "../api/comments.api";
 import { useAuth } from "../hooks/useAuth";
@@ -11,8 +12,12 @@ import { Skeleton } from "../components/ui/Skeleton";
 import { PageError } from "../components/ui/PageError";
 import { IssueKey } from "../components/ui/IssueKey";
 import { getStatusColors, STATUS_LABELS } from "../utils/statusColors";
-import { getPriorityColors, PRIORITY_LABELS } from "../utils/priorityColors";
-import { getTypeColors, TYPE_LABELS } from "../utils/typeColors";
+import {
+  getPriorityColors,
+  PRIORITY_ICONS,
+  PRIORITY_LABELS,
+} from "../utils/priorityColors";
+import { getTypeColors, TYPE_ICONS, TYPE_LABELS } from "../utils/typeColors";
 import { NotFoundError } from "../api/errors";
 import type { IssueStatus } from "../types";
 import { Modal } from "../components/ui/Modal";
@@ -111,10 +116,16 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
   // ── Error states ───────────────────────────────────────────────────────
   if (issueError && issueErr instanceof NotFoundError) {
     return (
-      <div className="p-6">
-        <p className="text-sm" style={{ color: "rgb(var(--text-secondary))" }}>
-          Issue not found.
-        </p>
+      <div className="p-6 flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium" style={{ color: "var(--color-ink)" }}>
+            This issue no longer exists
+          </p>
+          <p className="text-sm mt-1" style={{ color: "var(--color-muted)" }}>
+            It may have been deleted, or the link is wrong.
+          </p>
+        </div>
+        <CloseButton onClose={onClose} />
       </div>
     );
   }
@@ -130,7 +141,7 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
   // ── Loading ────────────────────────────────────────────────────────────
   if (issueLoading || !issue) {
     return (
-      <div className="p-6 space-y-4">
+      <div className="p-6 flex flex-col gap-4" aria-busy="true" aria-label="Loading issue">
         <Skeleton className="h-6 w-24" />
         <Skeleton className="h-8 w-3/4" />
         <Skeleton className="h-4 w-full" />
@@ -142,224 +153,216 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
   const statusColors = getStatusColors(issue.status);
   const priorityColors = getPriorityColors(issue.priority);
   const typeColors = getTypeColors(issue.type);
+  const TypeIcon = TYPE_ICONS[issue.type];
+  const PriorityIcon = PRIORITY_ICONS[issue.priority];
+  const isOverdue =
+    !!issue.due_date &&
+    new Date(issue.due_date) < new Date() &&
+    issue.status !== "done";
 
   return (
-    <div
-      className="min-h-full"
-      style={{ backgroundColor: "rgb(var(--background))" }}
-    >
-      <div className="px-6 py-4">
-        {/* Header with close button */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <span
-              className="text-xs font-medium px-2 py-0.5 rounded"
-              style={{ backgroundColor: typeColors.bg, color: typeColors.text }}
-            >
-              {TYPE_LABELS[issue.type]}
-            </span>
-            <IssueKey
-              projectKey={issue.project_id.slice(0, 4).toUpperCase()}
-              issueNumber={issue.issue_number}
-              clickable={false}
+    <div className="min-h-full" style={{ backgroundColor: "var(--color-paper)" }}>
+      {/* Header: type, key, actions */}
+      <div
+        className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 sm:px-6 h-14"
+        style={{
+          backgroundColor: "var(--color-paper)",
+          borderBottom: "1px solid var(--color-rule)",
+        }}
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <span
+            className="inline-flex items-center gap-1.5 text-xs font-medium"
+            style={{ color: typeColors.text }}
+          >
+            <TypeIcon
+              className="w-4 h-4"
+              strokeWidth={1.75}
+              style={{ color: typeColors.icon }}
+              aria-hidden="true"
             />
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => setEditOpen(true)}
-            >
-              Edit
-            </Button>
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
-              style={{ color: "rgb(var(--text-secondary))" }}
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
+            {TYPE_LABELS[issue.type]}
+          </span>
+          <IssueKey
+            projectId={issue.project_id}
+            issueNumber={issue.issue_number}
+          />
         </div>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            leftIcon={<Pencil className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
+            onClick={() => setEditOpen(true)}
+          >
+            Edit
+          </Button>
+          <CloseButton onClose={onClose} />
+        </div>
+      </div>
 
-        <div className="flex gap-6">
-          {/* Main content */}
-          <div className="flex-1 min-w-0">
-            <h1
-              className="text-lg font-semibold mb-4 leading-snug"
-              style={{ color: "rgb(var(--text-primary))" }}
+      {/* Side by side from 640px; on phones the details stack above the content */}
+      <div className="flex flex-col-reverse sm:flex-row gap-6 px-4 sm:px-6 py-6">
+        {/* Main content */}
+        <div className="flex-1 min-w-0">
+          <h1
+            className="text-xl font-semibold mb-4 leading-snug"
+            style={{ color: "var(--color-ink)", letterSpacing: "-0.01em" }}
+          >
+            {issue.title}
+          </h1>
+
+          {issue.description ? (
+            <div
+              className="text-sm leading-relaxed mb-8 whitespace-pre-wrap"
+              style={{ color: "var(--color-ink-2)" }}
             >
-              {issue.title}
-            </h1>
+              {issue.description}
+            </div>
+          ) : (
+            <p className="text-sm mb-8" style={{ color: "var(--color-muted)" }}>
+              No description yet
+            </p>
+          )}
 
-            {issue.description ? (
-              <div
-                className="text-sm leading-relaxed mb-6"
-                style={{ color: "rgb(var(--text-secondary))" }}
+          {/* Comments */}
+          <section aria-labelledby="issue-comments">
+            <div
+              className="flex items-baseline gap-2 pt-6 mb-4"
+              style={{ borderTop: "1px solid var(--color-rule)" }}
+            >
+              <h2
+                id="issue-comments"
+                className="text-sm font-semibold"
+                style={{ color: "var(--color-ink)" }}
               >
-                {issue.description}
+                Comments
+              </h2>
+              {comments && (
+                <span className="fig text-xs" style={{ color: "var(--color-muted)" }}>
+                  {comments.length}
+                </span>
+              )}
+            </div>
+
+            {user && (
+              <div className="flex gap-3 mb-6">
+                <Avatar
+                  name={user.name}
+                  handle={user.user_handle}
+                  avatarUrl={user.avatar_seed}
+                  size="sm"
+                  className="flex-shrink-0 mt-2"
+                />
+                <div className="flex-1 min-w-0">
+                  <MentionTextarea
+                    value={comment}
+                    onChange={setComment}
+                    candidates={mentionCandidates}
+                    placeholder="Add a comment. Type @ to mention someone"
+                    rows={3}
+                  />
+                  <div className="flex justify-end mt-2">
+                    <Button
+                      size="sm"
+                      disabled={!comment.trim()}
+                      loading={commentPending}
+                      onClick={() => addComment()}
+                    >
+                      Add comment
+                    </Button>
+                  </div>
+                </div>
               </div>
-            ) : (
-              <p
-                className="text-sm italic mb-6"
-                style={{ color: "rgb(var(--text-tertiary))" }}
-              >
-                No description provided.
+            )}
+
+            {commentsLoading && (
+              <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading comments">
+                {[1, 2].map((i) => (
+                  <div key={i} className="flex gap-3">
+                    <Skeleton className="w-6 h-6 rounded-full flex-shrink-0" />
+                    <div className="flex-1 flex flex-col gap-2">
+                      <Skeleton className="h-3 w-32" />
+                      <Skeleton className="h-4 w-full" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {!commentsLoading && comments?.length === 0 && (
+              <p className="text-sm" style={{ color: "var(--color-muted)" }}>
+                No comments yet. Start the conversation above.
               </p>
             )}
 
-            {/* Comments */}
-            <div>
-              <h2
-                className="text-sm font-semibold mb-4"
-                style={{ color: "rgb(var(--text-primary))" }}
-              >
-                Comments {comments ? `(${comments.length})` : ""}
-              </h2>
-
-              {user && (
-                <div className="flex gap-3 mb-6">
-                  <Avatar
-                    name={user.name}
-                    handle={user.user_handle}
-                    avatarUrl={user.avatar_seed}
-                    size="sm"
-                    className="flex-shrink-0 mt-1"
-                  />
-                  <div className="flex-1">
-                    <MentionTextarea
-                      value={comment}
-                      onChange={setComment}
-                      candidates={mentionCandidates}
-                      placeholder="Add a comment... Type @ to mention someone"
-                      rows={3}
+            <ul className="flex flex-col gap-3">
+              {comments?.map((c) => (
+                <li key={c.id} className="stock-card flex gap-3 p-3">
+                  {c.users && (
+                    <Avatar
+                      name={c.users.name}
+                      handle={c.users.user_handle}
+                      avatarUrl={c.users.avatar_seed}
+                      size="sm"
+                      className="flex-shrink-0"
                     />
-                    <div className="flex justify-end mt-2">
-                      <Button
-                        size="sm"
-                        disabled={!comment.trim()}
-                        loading={commentPending}
-                        onClick={() => addComment()}
-                      >
-                        Add comment
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {commentsLoading && (
-                <div className="space-y-4">
-                  {[1, 2].map((i) => (
-                    <div key={i} className="flex gap-3">
-                      <Skeleton className="w-8 h-8 rounded-full flex-shrink-0" />
-                      <div className="flex-1 space-y-2">
-                        <Skeleton className="h-3 w-32" />
-                        <Skeleton className="h-4 w-full" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {!commentsLoading && comments?.length === 0 && (
-                <p
-                  className="text-sm"
-                  style={{ color: "rgb(var(--text-tertiary))" }}
-                >
-                  No comments yet.
-                </p>
-              )}
-
-              <div className="space-y-4">
-                {comments?.map((c) => (
-                  <div key={c.id} className="flex gap-3">
-                    {c.users && (
-                      <Avatar
-                        name={c.users.name}
-                        handle={c.users.user_handle}
-                        avatarUrl={c.users.avatar_seed}
-                        size="sm"
-                        className="flex-shrink-0 mt-0.5"
-                      />
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-baseline justify-between gap-2 mb-1">
+                      <div className="flex items-baseline gap-2 min-w-0">
                         <span
-                          className="text-xs font-medium"
-                          style={{ color: "rgb(var(--text-primary))" }}
+                          className="text-xs font-medium truncate"
+                          style={{ color: "var(--color-ink)" }}
                         >
                           {c.users?.name}
                         </span>
-                        <span
-                          className="text-xs"
-                          style={{ color: "rgb(var(--text-tertiary))" }}
-                        >
+                        <span className="text-xs flex-shrink-0" style={{ color: "var(--color-muted)" }}>
                           {formatDistanceToNow(new Date(c.created_at), {
                             addSuffix: true,
                           })}
                         </span>
                       </div>
-                      <p
-                        className="text-sm leading-relaxed"
-                        style={{ color: "rgb(var(--text-secondary))" }}
-                      >
-                        <MentionText text={c.content} handles={memberHandles} />
-                      </p>
                       {user?.id === c.author_id && (
                         <button
+                          type="button"
                           onClick={() => deleteComment(c.id)}
-                          className="text-xs mt-1 hover:opacity-70 transition-opacity"
-                          style={{ color: "rgb(var(--error))" }}
+                          className="row-btn flex items-center justify-center w-7 h-7 -my-1 -mr-1 rounded-md flex-shrink-0"
+                          style={{ color: "var(--color-muted)" }}
+                          aria-label="Delete your comment"
+                          title="Delete comment"
                         >
-                          Delete
+                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                         </button>
                       )}
                     </div>
+                    <p
+                      className="text-sm leading-relaxed whitespace-pre-wrap"
+                      style={{ color: "var(--color-ink-2)" }}
+                    >
+                      <MentionText text={c.content} handles={memberHandles} />
+                    </p>
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
-          {/* Sidebar */}
-          <div className="w-48 flex-shrink-0">
-            <div
-              className="rounded-xl p-4 space-y-4"
-              style={{
-                backgroundColor: "rgb(var(--surface))",
-                border: "1px solid rgb(var(--border))",
-              }}
-            >
-              {/* Status */}
-              <div>
-                <p
-                  className="text-xs font-medium mb-1.5"
-                  style={{ color: "rgb(var(--text-tertiary))" }}
-                >
-                  Status
-                </p>
+        {/* Details */}
+        <aside className="w-full sm:w-52 flex-shrink-0" aria-label="Issue details">
+          <dl className="stock-card p-4 flex flex-col gap-4">
+            <div>
+              <dt className="text-xs font-medium mb-1.5" style={{ color: "var(--color-muted)" }}>
+                <label htmlFor="issue-status">Status</label>
+              </dt>
+              <dd>
                 <select
+                  id="issue-status"
                   value={issue.status}
                   onChange={(e) => updateStatus(e.target.value as IssueStatus)}
-                  className="w-full text-xs px-2 py-1.5 rounded-md"
-                  style={{
-                    backgroundColor: statusColors.bg,
-                    color: statusColors.text,
-                    border: `1px solid ${statusColors.border}`,
-                  }}
+                  className="field field--sm w-full font-medium"
+                  style={{ color: statusColors.text, borderColor: statusColors.border }}
                 >
                   {Object.entries(STATUS_LABELS).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -367,174 +370,146 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
                     </option>
                   ))}
                 </select>
-              </div>
-
-              {/* Priority */}
-              <div>
-                <p
-                  className="text-xs font-medium mb-1.5"
-                  style={{ color: "rgb(var(--text-tertiary))" }}
-                >
-                  Priority
-                </p>
-                <div
-                  className="flex items-center gap-1.5 text-xs font-medium px-2 py-1.5 rounded-md"
-                  style={{
-                    backgroundColor: priorityColors.bg,
-                    color: priorityColors.text,
-                  }}
-                >
-                  <span
-                    className="w-2 h-2 rounded-full"
-                    style={{ backgroundColor: priorityColors.icon }}
-                  />
-                  {PRIORITY_LABELS[issue.priority]}
-                </div>
-              </div>
-
-              {/* Assignee */}
-              <div>
-                <p
-                  className="text-xs font-medium mb-1.5"
-                  style={{ color: "rgb(var(--text-tertiary))" }}
-                >
-                  Assignee
-                </p>
-                {issue.assignee ? (
-                  <div className="flex items-center gap-2">
-                    <Avatar
-                      name={issue.assignee.name}
-                      handle={issue.assignee.user_handle}
-                      avatarUrl={issue.assignee.avatar_seed}
-                      size="sm"
-                    />
-                    <span
-                      className="text-xs truncate"
-                      style={{ color: "rgb(var(--text-primary))" }}
-                    >
-                      {issue.assignee.name}
-                    </span>
-                  </div>
-                ) : (
-                  <p
-                    className="text-xs"
-                    style={{ color: "rgb(var(--text-tertiary))" }}
-                  >
-                    Unassigned
-                  </p>
-                )}
-              </div>
-
-              {/* Reporter */}
-              <div>
-                <p
-                  className="text-xs font-medium mb-1.5"
-                  style={{ color: "rgb(var(--text-tertiary))" }}
-                >
-                  Reporter
-                </p>
-                {issue.reporter && (
-                  <div className="flex items-center gap-2">
-                    <Avatar
-                      name={issue.reporter.name}
-                      handle={issue.reporter.user_handle}
-                      avatarUrl={issue.reporter.avatar_seed}
-                      size="sm"
-                    />
-                    <span
-                      className="text-xs truncate"
-                      style={{ color: "rgb(var(--text-primary))" }}
-                    >
-                      {issue.reporter.name}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Story points */}
-              {issue.story_points !== null && (
-                <div>
-                  <p
-                    className="text-xs font-medium mb-1.5"
-                    style={{ color: "rgb(var(--text-tertiary))" }}
-                  >
-                    Story points
-                  </p>
-                  <span
-                    className="text-sm font-semibold"
-                    style={{ color: "rgb(var(--text-primary))" }}
-                  >
-                    {issue.story_points}
-                  </span>
-                </div>
-              )}
-
-              {/* Due date */}
-              {issue.due_date && (
-                <div>
-                  <p
-                    className="text-xs font-medium mb-1.5"
-                    style={{ color: "rgb(var(--text-tertiary))" }}
-                  >
-                    Due date
-                  </p>
-                  <span
-                    className="text-xs"
-                    style={{
-                      color:
-                        new Date(issue.due_date) < new Date()
-                          ? "rgb(var(--error))"
-                          : "rgb(var(--text-primary))",
-                    }}
-                  >
-                    {new Date(issue.due_date).toLocaleDateString()}
-                  </span>
-                </div>
-              )}
-
-              {/* Created */}
-              <div>
-                <p
-                  className="text-xs font-medium mb-1.5"
-                  style={{ color: "rgb(var(--text-tertiary))" }}
-                >
-                  Created
-                </p>
-                <span
-                  className="text-xs"
-                  style={{ color: "rgb(var(--text-secondary))" }}
-                >
-                  {formatDistanceToNow(new Date(issue.created_at), {
-                    addSuffix: true,
-                  })}
-                </span>
-              </div>
-              {/* Edit Issue Modal */}
-              <Modal
-                open={editOpen}
-                onClose={() => setEditOpen(false)}
-                title="Edit issue"
-                size="md"
-              >
-                <EditIssueForm
-                  issue={issue}
-                  projectId={projectId}
-                  onSuccess={() => {
-                    setEditOpen(false);
-                    queryClient.invalidateQueries({
-                      queryKey: ["issue", issueId],
-                    });
-                    queryClient.invalidateQueries({
-                      queryKey: ["issues", projectId],
-                    });
-                  }}
-                  onCancel={() => setEditOpen(false)}
-                />
-              </Modal>
+              </dd>
             </div>
-          </div>
-        </div>
+
+            <DetailRow label="Priority">
+              <span
+                className="inline-flex items-center gap-1.5 text-sm"
+                style={{ color: priorityColors.text }}
+              >
+                <PriorityIcon
+                  className="w-4 h-4"
+                  strokeWidth={1.75}
+                  style={{ color: priorityColors.icon }}
+                  aria-hidden="true"
+                />
+                {PRIORITY_LABELS[issue.priority]}
+              </span>
+            </DetailRow>
+
+            <DetailRow label="Assignee">
+              {issue.assignee ? (
+                <span className="flex items-center gap-2 min-w-0">
+                  <Avatar
+                    name={issue.assignee.name}
+                    handle={issue.assignee.user_handle}
+                    avatarUrl={issue.assignee.avatar_seed}
+                    size="sm"
+                  />
+                  <span className="text-sm truncate" style={{ color: "var(--color-ink)" }}>
+                    {issue.assignee.name}
+                  </span>
+                </span>
+              ) : (
+                <span className="text-sm" style={{ color: "var(--color-muted)" }}>
+                  Unassigned
+                </span>
+              )}
+            </DetailRow>
+
+            {issue.reporter && (
+              <DetailRow label="Reporter">
+                <span className="flex items-center gap-2 min-w-0">
+                  <Avatar
+                    name={issue.reporter.name}
+                    handle={issue.reporter.user_handle}
+                    avatarUrl={issue.reporter.avatar_seed}
+                    size="sm"
+                  />
+                  <span className="text-sm truncate" style={{ color: "var(--color-ink)" }}>
+                    {issue.reporter.name}
+                  </span>
+                </span>
+              </DetailRow>
+            )}
+
+            {issue.story_points !== null && (
+              <DetailRow label="Story points">
+                <span className="fig text-sm" style={{ color: "var(--color-ink)" }}>
+                  {issue.story_points}
+                </span>
+              </DetailRow>
+            )}
+
+            {issue.due_date && (
+              <DetailRow label="Due date">
+                <span
+                  className="text-sm"
+                  style={{ color: isOverdue ? "var(--color-error)" : "var(--color-ink)" }}
+                >
+                  <span className="tabular-nums">
+                    {new Date(issue.due_date).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </span>
+                  {isOverdue && <span className="block text-xs mt-0.5">Overdue</span>}
+                </span>
+              </DetailRow>
+            )}
+
+            <DetailRow label="Created">
+              <span className="text-sm" style={{ color: "var(--color-ink-2)" }}>
+                {formatDistanceToNow(new Date(issue.created_at), {
+                  addSuffix: true,
+                })}
+              </span>
+            </DetailRow>
+          </dl>
+        </aside>
       </div>
+
+      {/* Edit Issue Modal */}
+      <Modal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title="Edit issue"
+        size="md"
+      >
+        <EditIssueForm
+          issue={issue}
+          projectId={projectId}
+          onSuccess={() => {
+            setEditOpen(false);
+            queryClient.invalidateQueries({
+              queryKey: ["issue", issueId],
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["issues", projectId],
+            });
+          }}
+          onCancel={() => setEditOpen(false)}
+        />
+      </Modal>
     </div>
+  );
+}
+
+// ─── Pieces ───────────────────────────────────────────────────────────────────
+
+function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-xs font-medium mb-1.5" style={{ color: "var(--color-muted)" }}>
+        {label}
+      </dt>
+      <dd className="min-w-0">{children}</dd>
+    </div>
+  );
+}
+
+function CloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClose}
+      className="row-btn flex items-center justify-center w-8 h-8 rounded-md flex-shrink-0"
+      style={{ color: "var(--color-muted)" }}
+      aria-label="Close issue"
+    >
+      <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+    </button>
   );
 }

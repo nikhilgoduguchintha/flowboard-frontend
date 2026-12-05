@@ -23,19 +23,17 @@ export function BacklogFilters({ projectId }: BacklogFiltersProps) {
 
   return (
     <div
-      className="flex items-center gap-2 px-4 py-2 flex-wrap flex-shrink-0"
-      style={{ borderBottom: "1px solid rgb(var(--border))" }}
+      role="group"
+      aria-label="Backlog filters"
+      className="flex items-center gap-2 px-4 py-2.5 flex-wrap flex-shrink-0"
+      style={{ borderBottom: "1px solid var(--color-rule)" }}
     >
       {/* Type filter */}
       <select
         value={type}
         onChange={(e) => setType(e.target.value as IssueType | "")}
-        className="text-xs px-2 py-1.5 rounded-md"
-        style={{
-          backgroundColor: "rgb(var(--surface-alt))",
-          color: "rgb(var(--text-primary))",
-          border: "1px solid rgb(var(--border))",
-        }}
+        className="field field--sm"
+        aria-label="Filter by type"
       >
         <option value="">All types</option>
         <option value="epic">Epic</option>
@@ -49,12 +47,8 @@ export function BacklogFilters({ projectId }: BacklogFiltersProps) {
       <select
         value={priority}
         onChange={(e) => setPriority(e.target.value as IssuePriority | "")}
-        className="text-xs px-2 py-1.5 rounded-md"
-        style={{
-          backgroundColor: "rgb(var(--surface-alt))",
-          color: "rgb(var(--text-primary))",
-          border: "1px solid rgb(var(--border))",
-        }}
+        className="field field--sm"
+        aria-label="Filter by priority"
       >
         <option value="">All priorities</option>
         <option value="critical">Critical</option>
@@ -67,12 +61,8 @@ export function BacklogFilters({ projectId }: BacklogFiltersProps) {
       <select
         value={assignee}
         onChange={(e) => setAssignee(e.target.value)}
-        className="text-xs px-2 py-1.5 rounded-md"
-        style={{
-          backgroundColor: "rgb(var(--surface-alt))",
-          color: "rgb(var(--text-primary))",
-          border: "1px solid rgb(var(--border))",
-        }}
+        className="field field--sm"
+        aria-label="Filter by assignee"
       >
         <option value="">All assignees</option>
         {members?.map((m) => (

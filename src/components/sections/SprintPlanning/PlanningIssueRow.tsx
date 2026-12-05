@@ -1,5 +1,9 @@
-import { getTypeColors } from "../../../utils/typeColors";
-import { getPriorityColors } from "../../../utils/priorityColors";
+import { getTypeColors, TYPE_ICONS, TYPE_LABELS } from "../../../utils/typeColors";
+import {
+  getPriorityColors,
+  PRIORITY_ICONS,
+  PRIORITY_LABELS,
+} from "../../../utils/priorityColors";
 import type { Issue } from "../../../types";
 
 interface PlanningIssueRowProps {
@@ -11,37 +15,35 @@ interface PlanningIssueRowProps {
 export function PlanningIssueRow({ issue }: PlanningIssueRowProps) {
   const typeColors = getTypeColors(issue.type);
   const priorityColors = getPriorityColors(issue.priority);
+  const TypeIcon = TYPE_ICONS[issue.type];
+  const PriorityIcon = PRIORITY_ICONS[issue.priority];
 
   return (
-    <div
-      className="flex items-center gap-3 px-4 py-2.5"
-      style={{ borderBottom: "1px solid rgb(var(--border))" }}
+    <li
+      className="flex items-center gap-3 px-4 h-11"
+      style={{ borderBottom: "1px solid var(--color-rule)" }}
     >
-      <span
-        className="w-2 h-2 rounded-full flex-shrink-0"
-        style={{ backgroundColor: typeColors.icon }}
+      <TypeIcon
+        className="w-4 h-4 flex-shrink-0"
+        strokeWidth={1.75}
+        style={{ color: typeColors.icon }}
+        aria-label={TYPE_LABELS[issue.type]}
       />
-      <span
-        className="flex-1 text-sm truncate"
-        style={{ color: "rgb(var(--text-primary))" }}
-      >
+      <span className="flex-1 text-sm truncate" style={{ color: "var(--color-ink)" }}>
         {issue.title}
       </span>
       {issue.story_points !== null && (
-        <span
-          className="text-xs font-medium px-1.5 py-0.5 rounded"
-          style={{
-            backgroundColor: "rgb(var(--surface-alt))",
-            color: "rgb(var(--text-secondary))",
-          }}
-        >
+        <span className="fig text-xs" style={{ color: "var(--color-muted)" }}>
           {issue.story_points}
+          <span className="sr-only"> story points</span>
         </span>
       )}
-      <span
-        className="w-2 h-2 rounded-full flex-shrink-0"
-        style={{ backgroundColor: priorityColors.icon }}
+      <PriorityIcon
+        className="w-4 h-4 flex-shrink-0"
+        strokeWidth={1.75}
+        style={{ color: priorityColors.icon }}
+        aria-label={`${PRIORITY_LABELS[issue.priority]} priority`}
       />
-    </div>
+    </li>
   );
 }

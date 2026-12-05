@@ -25,8 +25,8 @@ export function MentionText({ text, handles }: MentionTextProps) {
         key={at}
         className="font-medium rounded px-0.5"
         style={{
-          color: "rgb(var(--accent))",
-          backgroundColor: "rgb(var(--accent-light))",
+          color: "var(--accent)",
+          backgroundColor: "var(--accent-light)",
         }}
       >
         @{handle}

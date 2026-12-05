@@ -1,59 +1,41 @@
+import { CircleAlert, RotateCw } from "lucide-react";
+import { Button } from "./Button";
+
 interface PageErrorProps {
   message?: string;
   onRetry?: () => void;
 }
 
+// An inline error inside a panel or modal: what failed, and a retry.
 export function PageError({
   message = "Failed to load data",
   onRetry,
 }: PageErrorProps) {
   return (
-    <div
-      className="flex flex-col items-center justify-center py-12 px-4 rounded-lg"
-      style={{
-        backgroundColor: "rgb(var(--surface))",
-        border: "1px solid rgb(var(--border))",
-      }}
-    >
-      <div
-        className="w-10 h-10 rounded-full flex items-center justify-center mb-3"
-        style={{ backgroundColor: "rgb(var(--error-light))" }}
-      >
-        <svg
-          className="w-5 h-5"
-          style={{ color: "rgb(var(--error))" }}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-      </div>
-
-      <p
-        className="text-sm font-medium mb-1"
-        style={{ color: "rgb(var(--text-primary))" }}
-      >
+    <div role="alert" className="stock-card flex flex-col items-center text-center py-10 px-4">
+      <CircleAlert
+        className="w-5 h-5 mb-3"
+        strokeWidth={1.75}
+        style={{ color: "var(--color-error)" }}
+        aria-hidden="true"
+      />
+      <p className="text-sm font-medium" style={{ color: "var(--color-ink)" }}>
         {message}
+      </p>
+      <p className="text-xs mt-1" style={{ color: "var(--color-muted)" }}>
+        Check your connection, then try again.
       </p>
 
       {onRetry && (
-        <button
+        <Button
+          size="sm"
+          variant="secondary"
+          className="mt-4"
+          leftIcon={<RotateCw className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
           onClick={onRetry}
-          className="mt-3 text-xs font-medium px-3 py-1.5 rounded-md transition-colors"
-          style={{
-            backgroundColor: "rgb(var(--surface-alt))",
-            color: "rgb(var(--text-primary))",
-            border: "1px solid rgb(var(--border))",
-          }}
         >
           Try again
-        </button>
+        </Button>
       )}
     </div>
   );

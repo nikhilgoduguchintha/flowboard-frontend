@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import {
+  LayoutDashboard,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
 import { projectsApi } from "../../api/projects.api";
 import { Avatar } from "../ui/Avatar";
 import { Spinner } from "../ui/Spinner";
@@ -12,7 +18,10 @@ export function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { projectId } = useParams();
-  const [collapsed, setCollapsed] = useState(false);
+  // Start collapsed on narrow screens so the board keeps its width
+  const [collapsed, setCollapsed] = useState(
+    () => window.matchMedia("(max-width: 768px)").matches
+  );
 
   const { data: projects, isLoading } = useQuery({
     queryKey: ["projects"],
@@ -21,76 +30,41 @@ export function Sidebar() {
 
   return (
     <aside
-      className={cn(
-        "flex flex-col h-full transition-all duration-200 flex-shrink-0",
-        collapsed ? "w-14" : "w-56"
-      )}
+      className={cn("flex flex-col h-full flex-shrink-0", collapsed ? "w-14" : "w-60")}
       style={{
-        backgroundColor: "rgb(var(--surface))",
-        borderRight: "1px solid rgb(var(--border))",
+        backgroundColor: "var(--color-paper-2)",
+        borderRight: "1px solid var(--color-rule)",
       }}
     >
-      {/* Logo + collapse */}
-      <div
-        className="flex items-center justify-between px-3 py-4 flex-shrink-0"
-        style={{ borderBottom: "1px solid rgb(var(--border))" }}
-      >
+      {/* Wordmark + collapse */}
+      <div className="flex items-center justify-between h-14 px-3 flex-shrink-0">
         {!collapsed && (
           <span
-            className="text-sm font-bold tracking-tight"
-            style={{ color: "rgb(var(--accent))" }}
+            className="text-base font-semibold pl-2"
+            style={{ color: "var(--color-ink)", letterSpacing: "-0.01em" }}
           >
             FlowBoard
           </span>
         )}
         <button
           onClick={() => setCollapsed((c) => !c)}
-          className="p-1 rounded-md hover:opacity-70 transition-opacity ml-auto"
-          style={{ color: "rgb(var(--text-tertiary))" }}
+          className="row-btn ml-auto flex items-center justify-center w-8 h-8 rounded-md"
+          style={{ color: "var(--color-muted)" }}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
         >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            {collapsed ? (
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M13 5l7 7-7 7M5 5l7 7-7 7"
-              />
-            ) : (
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
-              />
-            )}
-          </svg>
+          {collapsed ? (
+            <PanelLeftOpen className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <PanelLeftClose className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          )}
         </button>
       </div>
 
       {/* Nav links */}
-      <nav className="flex flex-col gap-1 px-2 py-3 flex-shrink-0">
+      <nav className="flex flex-col gap-0.5 px-2 pb-3 flex-shrink-0" aria-label="Main">
         <SidebarItem
-          icon={
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-              />
-            </svg>
-          }
+          icon={<LayoutDashboard className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />}
           label="Dashboard"
           collapsed={collapsed}
           active={location.pathname === "/dashboard"}
@@ -102,8 +76,8 @@ export function Sidebar() {
       <div className="flex-1 overflow-y-auto px-2 pb-2">
         {!collapsed && (
           <p
-            className="text-xs font-semibold uppercase tracking-wider px-2 mb-2"
-            style={{ color: "rgb(var(--text-tertiary))" }}
+            className="text-xs font-medium px-2 mt-2 mb-2"
+            style={{ color: "var(--color-muted)" }}
           >
             Projects
           </p>
@@ -115,47 +89,48 @@ export function Sidebar() {
           </div>
         )}
 
-        {projects?.map((project) => (
-          <SidebarItem
-            key={project.id}
-            icon={
-              <span
-                className="w-4 h-4 rounded text-xs font-bold flex items-center justify-center flex-shrink-0"
-                style={{
-                  backgroundColor: "rgb(var(--accent-light))",
-                  color: "rgb(var(--accent))",
-                }}
-              >
-                {project.key[0]}
-              </span>
-            }
-            label={project.name}
-            collapsed={collapsed}
-            active={projectId === project.id}
-            onClick={() => navigate(`/project/${project.id}`)}
-          />
-        ))}
+        <div className="flex flex-col gap-0.5">
+          {projects?.map((project) => (
+            <SidebarItem
+              key={project.id}
+              icon={
+                <span
+                  className="fig w-5 h-5 rounded text-xs flex items-center justify-center flex-shrink-0"
+                  style={{
+                    backgroundColor: "var(--color-cotton)",
+                    color: "var(--color-ink-2)",
+                    boxShadow: "var(--edge-stock)",
+                  }}
+                  aria-hidden="true"
+                >
+                  {project.key[0]}
+                </span>
+              }
+              label={project.name}
+              collapsed={collapsed}
+              active={projectId === project.id}
+              onClick={() => navigate(`/project/${project.id}`)}
+            />
+          ))}
+        </div>
       </div>
 
       {/* User profile */}
       {user && (
         <div
           className="flex items-center gap-2 px-3 py-3 flex-shrink-0"
-          style={{ borderTop: "1px solid rgb(var(--border))" }}
+          style={{ borderTop: "1px solid var(--color-rule)" }}
         >
           <Avatar name={user.name} handle={user.user_handle} avatarUrl={user.avatar_seed} size="sm" />
           {!collapsed && (
             <div className="flex-1 min-w-0">
               <p
                 className="text-xs font-medium truncate"
-                style={{ color: "rgb(var(--text-primary))" }}
+                style={{ color: "var(--color-ink)" }}
               >
                 {user.name}
               </p>
-              <p
-                className="text-xs truncate"
-                style={{ color: "rgb(var(--text-tertiary))" }}
-              >
+              <p className="text-xs truncate" style={{ color: "var(--color-muted)" }}>
                 @{user.user_handle}
               </p>
             </div>
@@ -163,23 +138,12 @@ export function Sidebar() {
           {!collapsed && (
             <button
               onClick={logout}
-              className="p-1 rounded hover:opacity-70 transition-opacity flex-shrink-0"
-              style={{ color: "rgb(var(--text-tertiary))" }}
-              title="Logout"
+              className="row-btn flex items-center justify-center w-8 h-8 rounded-md flex-shrink-0"
+              style={{ color: "var(--color-muted)" }}
+              aria-label="Log out"
+              title="Log out"
             >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                />
-              </svg>
+              <LogOut className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -208,14 +172,16 @@ function SidebarItem({
   return (
     <button
       onClick={onClick}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2.5 w-full px-2 py-1.5 rounded-md",
-        "text-sm transition-colors text-left",
+        "row-btn flex items-center gap-2.5 w-full h-8 px-2 rounded-md",
+        "text-sm text-left",
         collapsed && "justify-center"
       )}
       style={{
-        backgroundColor: active ? "rgb(var(--accent-light))" : "transparent",
-        color: active ? "rgb(var(--accent))" : "rgb(var(--text-secondary))",
+        backgroundColor: active ? "var(--color-paper-3)" : undefined,
+        color: active ? "var(--color-ink)" : "var(--color-ink-2)",
+        fontWeight: active ? 500 : 400,
       }}
       title={collapsed ? label : undefined}
     >

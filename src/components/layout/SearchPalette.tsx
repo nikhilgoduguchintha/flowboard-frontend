@@ -4,35 +4,9 @@ import { issuesApi } from "../../api/issues.api";
 import { useIssueFilters } from "../../hooks/useIssueFilters";
 import { useParams } from "react-router-dom";
 import type { Issue } from "../../types";
+import { IssueKey } from "../ui/IssueKey";
+import { getStatusColors, STATUS_LABELS } from "../../utils/statusColors";
 import { useDebounce } from "../../hooks/useDebounce";
-
-// ─── Status config ────────────────────────────────────────────────────────────
-
-const STATUS_COLORS: Record<
-  string,
-  { bg: string; color: string; label: string }
-> = {
-  backlog: {
-    bg: "rgb(var(--surface-alt))",
-    color: "rgb(var(--text-tertiary))",
-    label: "Backlog",
-  },
-  todo: {
-    bg: "rgb(var(--surface-alt))",
-    color: "rgb(var(--text-secondary))",
-    label: "Todo",
-  },
-  in_progress: { bg: "#DBEAFE", color: "#1D4ED8", label: "In Progress" },
-  in_review: { bg: "#EDE9FE", color: "#6D28D9", label: "In Review" },
-  testing: { bg: "#FEF3C7", color: "#B45309", label: "Testing" },
-  done: { bg: "#D1FAE5", color: "#065F46", label: "Done" },
-  resolved: { bg: "#D1FAE5", color: "#065F46", label: "Resolved" },
-  closed: {
-    bg: "rgb(var(--surface-alt))",
-    color: "rgb(var(--text-tertiary))",
-    label: "Closed",
-  },
-};
 
 // ─── Result item ──────────────────────────────────────────────────────────────
 
@@ -45,32 +19,29 @@ function SearchResult({
   isActive: boolean;
   onClick: () => void;
 }) {
-  const status = STATUS_COLORS[issue.status] ?? STATUS_COLORS.backlog;
+  const status = getStatusColors(issue.status);
   const assigneeName = issue.assignee?.name ?? null;
 
   return (
     <div
       onClick={onClick}
-      className="flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors"
+      className="row-btn flex items-center gap-3 px-4 h-11 cursor-pointer"
       style={{
-        backgroundColor: isActive ? "rgb(var(--accent-light))" : "transparent",
-        borderLeft: isActive
-          ? "2px solid rgb(var(--accent))"
-          : "2px solid transparent",
+        backgroundColor: isActive ? "var(--color-paper-3)" : undefined,
+        boxShadow: isActive ? "inset 2px 0 0 var(--color-ink)" : undefined,
       }}
     >
       {/* Issue key */}
-      <span
-        className="text-xs font-mono font-medium flex-shrink-0 w-16 truncate"
-        style={{ color: "rgb(var(--text-tertiary))" }}
-      >
-        {issue.project_id?.slice(0, 4).toUpperCase()}-{issue.issue_number}
-      </span>
+      <IssueKey
+        projectId={issue.project_id}
+        issueNumber={issue.issue_number}
+        className="flex-shrink-0 w-16 truncate"
+      />
 
       {/* Title */}
       <span
         className="flex-1 text-sm truncate"
-        style={{ color: "rgb(var(--text-primary))" }}
+        style={{ color: "var(--text-primary)" }}
       >
         {issue.title}
       </span>
@@ -79,7 +50,7 @@ function SearchResult({
       {assigneeName && (
         <span
           className="text-xs flex-shrink-0 hidden sm:block"
-          style={{ color: "rgb(var(--text-tertiary))" }}
+          style={{ color: "var(--text-tertiary)" }}
         >
           {assigneeName}
         </span>
@@ -87,10 +58,10 @@ function SearchResult({
 
       {/* Status badge */}
       <span
-        className="text-xs px-2 py-0.5 rounded-full flex-shrink-0"
-        style={{ backgroundColor: status.bg, color: status.color }}
+        className="tag flex-shrink-0"
+        style={{ color: status.text, borderColor: status.border }}
       >
-        {status.label}
+        {STATUS_LABELS[issue.status]}
       </span>
     </div>
   );
@@ -179,30 +150,33 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0"
+        style={{ backgroundColor: "var(--backdrop)" }}
         onClick={onClose}
       />
 
       {/* Palette */}
       <div
-        className="relative w-full max-w-xl mx-4 rounded-2xl shadow-2xl overflow-hidden"
+        className="relative w-full max-w-xl mx-4 overflow-hidden"
         style={{
-          backgroundColor: "rgb(var(--surface))",
-          border: "1px solid rgb(var(--border))",
+          backgroundColor: "var(--color-cotton)",
+          borderRadius: "var(--radius-card)",
+          boxShadow: "var(--edge-stock), var(--cast-stock-lift)",
         }}
       >
         {/* Search input */}
         <div
           className="flex items-center gap-3 px-4 py-3.5"
-          style={{ borderBottom: "1px solid rgb(var(--border))" }}
+          style={{ borderBottom: "1px solid var(--border)" }}
         >
           {/* Search icon */}
           <svg
             className="w-4 h-4 flex-shrink-0"
-            style={{ color: "rgb(var(--text-tertiary))" }}
+            style={{ color: "var(--text-tertiary)" }}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
+            aria-hidden="true"
           >
             <path
               strokeLinecap="round"
@@ -216,18 +190,20 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search issues..."
+            placeholder="Search issues"
+            aria-label="Search issues"
             className="flex-1 text-sm bg-transparent focus:outline-none"
-            style={{ color: "rgb(var(--text-primary))" }}
+            style={{ color: "var(--text-primary)" }}
           />
 
           {/* Loading spinner */}
           {isFetching && (
             <svg
-              className="w-4 h-4 animate-spin flex-shrink-0"
-              style={{ color: "rgb(var(--text-tertiary))" }}
+              className="w-4 h-4 animate-spin motion-reduce:animate-none flex-shrink-0"
+              style={{ color: "var(--text-tertiary)" }}
               fill="none"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <circle
                 className="opacity-25"
@@ -249,9 +225,9 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
           <kbd
             className="text-xs px-1.5 py-0.5 rounded hidden sm:block"
             style={{
-              backgroundColor: "rgb(var(--surface-alt))",
-              color: "rgb(var(--text-tertiary))",
-              border: "1px solid rgb(var(--border))",
+              backgroundColor: "var(--surface-alt)",
+              color: "var(--text-tertiary)",
+              border: "1px solid var(--border)",
             }}
           >
             esc
@@ -264,9 +240,9 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
             <div className="px-4 py-8 text-center">
               <p
                 className="text-sm"
-                style={{ color: "rgb(var(--text-tertiary))" }}
+                style={{ color: "var(--text-tertiary)" }}
               >
-                Type to search issues...
+                Type to search issues
               </p>
             </div>
           )}
@@ -275,7 +251,7 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
             <div className="px-4 py-8 text-center">
               <p
                 className="text-sm"
-                style={{ color: "rgb(var(--text-tertiary))" }}
+                style={{ color: "var(--text-tertiary)" }}
               >
                 No issues found for "{query}"
               </p>
@@ -296,23 +272,23 @@ export function SearchPalette({ open, onClose }: SearchPaletteProps) {
         {issues.length > 0 && (
           <div
             className="flex items-center gap-4 px-4 py-2"
-            style={{ borderTop: "1px solid rgb(var(--border))" }}
+            style={{ borderTop: "1px solid var(--border)" }}
           >
             <span
               className="text-xs"
-              style={{ color: "rgb(var(--text-tertiary))" }}
+              style={{ color: "var(--text-tertiary)" }}
             >
               <kbd className="font-mono">↑↓</kbd> navigate
             </span>
             <span
               className="text-xs"
-              style={{ color: "rgb(var(--text-tertiary))" }}
+              style={{ color: "var(--text-tertiary)" }}
             >
               <kbd className="font-mono">↵</kbd> open
             </span>
             <span
               className="text-xs"
-              style={{ color: "rgb(var(--text-tertiary))" }}
+              style={{ color: "var(--text-tertiary)" }}
             >
               <kbd className="font-mono">esc</kbd> close
             </span>

@@ -30,10 +30,7 @@ export function AnalyticsPanel({ projectId }: AnalyticsPanelProps) {
 
   return (
     <div className="p-6 space-y-6">
-      <h2
-        className="text-sm font-semibold"
-        style={{ color: "rgb(var(--text-primary))" }}
-      >
+      <h2 className="text-base font-semibold" style={{ color: "var(--color-ink)" }}>
         Analytics
       </h2>
 
@@ -41,36 +38,23 @@ export function AnalyticsPanel({ projectId }: AnalyticsPanelProps) {
       {isLoading ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-20 rounded-xl" />
+            <Skeleton key={i} className="h-24 rounded-lg" />
           ))}
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <StatsCard
-            label="Total issues"
-            value={totalIssues}
-            color="rgb(var(--accent))"
-          />
+          <StatsCard label="Total issues" value={totalIssues} />
           <StatsCard
             label="Completed"
             value={doneIssues}
-            color="rgb(var(--success))"
             sub={
               totalIssues > 0
-                ? `${Math.round((doneIssues / totalIssues) * 100)}%`
-                : "0%"
+                ? `${Math.round((doneIssues / totalIssues) * 100)}% of all issues`
+                : "No issues yet"
             }
           />
-          <StatsCard
-            label="Open bugs"
-            value={openBugs}
-            color="rgb(var(--error))"
-          />
-          <StatsCard
-            label="Overdue"
-            value={overdueIssues}
-            color="rgb(var(--warning))"
-          />
+          <StatsCard label="Open bugs" value={openBugs} alert />
+          <StatsCard label="Overdue" value={overdueIssues} alert />
         </div>
       )}
 

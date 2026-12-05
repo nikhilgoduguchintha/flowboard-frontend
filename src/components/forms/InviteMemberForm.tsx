@@ -4,6 +4,7 @@ import { z } from "zod";
 import { useInviteMember } from "../../hooks/useMembers";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
+import { FormActions } from "./fields";
 import type { MemberRole } from "../../types";
 
 const schema = z.object({
@@ -62,52 +63,33 @@ export function InviteMemberForm({
         {...register("email")}
       />
 
-      <div className="flex flex-col gap-1.5">
-        <label
-          className="text-sm font-medium"
-          style={{ color: "rgb(var(--text-primary))" }}
-        >
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="text-sm font-medium mb-1.5" style={{ color: "var(--color-ink)" }}>
           Role
-        </label>
-        <div className="flex gap-4">
+        </legend>
+        <div className="choice-group grid-cols-2">
           {(["developer", "manager"] as const).map((role) => (
-            <label
-              key={role}
-              className="flex items-center gap-2 cursor-pointer"
-            >
-              <input
-                type="radio"
-                value={role}
-                className="accent-blue-600"
-                {...register("role")}
-              />
-              <div>
-                <p
-                  className="text-sm font-medium capitalize"
-                  style={{ color: "rgb(var(--text-primary))" }}
-                >
-                  {role}
-                </p>
-                <p
-                  className="text-xs"
-                  style={{ color: "rgb(var(--text-tertiary))" }}
-                >
-                  {role === "manager"
-                    ? "Can manage sprints and members"
-                    : "Can create and update issues"}
-                </p>
-              </div>
+            <label key={role} className="choice">
+              <input type="radio" value={role} {...register("role")} />
+              <span className="text-sm font-medium capitalize" style={{ color: "var(--color-ink)" }}>
+                {role}
+              </span>
+              <span className="text-xs" style={{ color: "var(--color-muted)" }}>
+                {role === "manager"
+                  ? "Can manage sprints and members"
+                  : "Can create and update issues"}
+              </span>
             </label>
           ))}
         </div>
         {errors.role && (
-          <p className="text-xs" style={{ color: "rgb(var(--error))" }}>
+          <p className="text-xs" style={{ color: "var(--color-error)" }}>
             {errors.role.message}
           </p>
         )}
-      </div>
+      </fieldset>
 
-      <div className="flex gap-3 justify-end pt-2">
+      <FormActions>
         {onCancel && (
           <Button type="button" variant="secondary" onClick={onCancel}>
             Cancel
@@ -116,7 +98,7 @@ export function InviteMemberForm({
         <Button type="submit" loading={isPending}>
           Send invite
         </Button>
-      </div>
+      </FormActions>
     </form>
   );
 }

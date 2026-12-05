@@ -4,6 +4,7 @@ import { z } from "zod";
 import { useCreateSprint } from "../../hooks/useSprints";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
+import { FormActions, FormField, FormTextarea } from "./fields";
 
 const schema = z
   .object({
@@ -69,25 +70,13 @@ export function CreateSprintForm({
         {...register("name")}
       />
 
-      <div className="flex flex-col gap-1.5">
-        <label
-          className="text-sm font-medium"
-          style={{ color: "rgb(var(--text-primary))" }}
-        >
-          Sprint goal
-        </label>
-        <textarea
+      <FormField label="Sprint goal">
+        <FormTextarea
           {...register("goal")}
-          placeholder="What do you want to achieve in this sprint?"
+          placeholder="What should this sprint deliver"
           rows={2}
-          className="px-3 py-2 text-sm rounded-lg resize-none"
-          style={{
-            backgroundColor: "rgb(var(--surface))",
-            color: "rgb(var(--text-primary))",
-            border: "1px solid rgb(var(--border))",
-          }}
         />
-      </div>
+      </FormField>
 
       <div className="grid grid-cols-2 gap-3">
         <Input label="Start date" type="date" {...register("startDate")} />
@@ -99,7 +88,7 @@ export function CreateSprintForm({
         />
       </div>
 
-      <div className="flex gap-3 justify-end pt-2">
+      <FormActions>
         {onCancel && (
           <Button type="button" variant="secondary" onClick={onCancel}>
             Cancel
@@ -108,7 +97,7 @@ export function CreateSprintForm({
         <Button type="submit" loading={isPending}>
           Create sprint
         </Button>
-      </div>
+      </FormActions>
     </form>
   );
 }

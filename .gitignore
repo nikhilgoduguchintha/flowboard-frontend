@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Hallmark design tool: local run state (preflight cache, run log, render captures)
+.hallmark/

@@ -64,17 +64,17 @@ export function Project() {
           {/* Backdrop */}
           <div
             className="absolute inset-0 z-10"
-            style={{ backgroundColor: "rgba(0,0,0,0.3)" }}
+            style={{ backgroundColor: "var(--backdrop)" }}
             onClick={() => setIssueId("")}
           />
 
           {/* Panel */}
           <div
-            className="absolute right-0 top-0 h-full z-20 overflow-auto shadow-xl"
+            className="absolute right-0 top-0 h-full z-20 overflow-auto"
             style={{
-              width: "560px",
-              backgroundColor: "rgb(var(--background))",
-              borderLeft: "1px solid rgb(var(--border))",
+              width: "min(560px, 100%)",
+              backgroundColor: "var(--color-paper)",
+              borderLeft: "1px solid var(--color-rule-2)",
             }}
           >
             <IssueDetail

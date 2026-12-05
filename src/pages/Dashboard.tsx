@@ -15,6 +15,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { formatDistanceToNow } from "date-fns";
 import type { Project } from "../types";
+import { FolderKanban, Plus } from "lucide-react";
+import { FormActions } from "../components/forms/fields";
 
 // ─── Create Project Form Schema ───────────────────────────────
 const createProjectSchema = z.object({
@@ -85,49 +87,47 @@ export function Dashboard() {
     reset();
   };
 
+  const count = projects?.length ?? 0;
+
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="px-6 py-8 max-w-5xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-end justify-between gap-4 mb-6">
         <div>
-          <h1
-            className="text-xl font-semibold mb-0.5"
-            style={{ color: "rgb(var(--text-primary))" }}
-          >
-            {user ? `Good to see you, ${user.name.split(" ")[0]}` : "Dashboard"}
+          <h1 className="text-2xl font-semibold" style={{ color: "var(--color-ink)" }}>
+            Projects
           </h1>
-          <p
-            className="text-sm"
-            style={{ color: "rgb(var(--text-secondary))" }}
-          >
-            {projects?.length
-              ? `You have ${projects.length} project${
-                  projects.length > 1 ? "s" : ""
-                }`
-              : "Create your first project to get started"}
-          </p>
+          {!isLoading && !isError && (
+            <p className="text-sm mt-1" style={{ color: "var(--color-muted)" }}>
+              {count > 0
+                ? `You're a member of ${count} ${count === 1 ? "project" : "projects"}`
+                : "You're not in any projects yet"}
+            </p>
+          )}
         </div>
 
-        {user?.is_manager && (
-          <Button onClick={() => setModalOpen(true)}>New project</Button>
+        {user?.is_manager && count > 0 && (
+          <Button
+            leftIcon={<Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />}
+            onClick={() => setModalOpen(true)}
+          >
+            New project
+          </Button>
         )}
       </div>
 
       {/* Loading */}
       {isLoading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          aria-busy="true"
+          aria-label="Loading projects"
+        >
           {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="rounded-xl p-5"
-              style={{
-                backgroundColor: "rgb(var(--surface))",
-                border: "1px solid rgb(var(--border))",
-              }}
-            >
+            <div key={i} className="stock-card p-5">
+              <Skeleton className="h-4 w-12 mb-4" />
               <Skeleton className="h-5 w-32 mb-2" />
-              <Skeleton className="h-4 w-16 mb-4" />
-              <Skeleton className="h-3 w-full mb-2" />
+              <Skeleton className="h-3 w-16 mb-6" />
               <Skeleton className="h-3 w-2/3" />
             </div>
           ))}
@@ -136,56 +136,31 @@ export function Dashboard() {
 
       {/* Error */}
       {isError && (
-        <PageError
-          message="Failed to load projects"
-          onRetry={() => refetch()}
-        />
+        <PageError message="Failed to load projects" onRetry={() => refetch()} />
       )}
 
       {/* Empty state */}
-      {!isLoading && !isError && projects?.length === 0 && (
-        <div
-          className="flex flex-col items-center justify-center py-20 rounded-xl"
-          style={{
-            backgroundColor: "rgb(var(--surface))",
-            border: "1px solid rgb(var(--border))",
-          }}
-        >
-          <div
-            className="w-12 h-12 rounded-full flex items-center justify-center mb-4"
-            style={{ backgroundColor: "rgb(var(--accent-light))" }}
-          >
-            <svg
-              className="w-6 h-6"
-              style={{ color: "rgb(var(--accent))" }}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
-          </div>
-          <p
-            className="text-sm font-medium mb-1"
-            style={{ color: "rgb(var(--text-primary))" }}
-          >
+      {!isLoading && !isError && count === 0 && (
+        <div className="stock-card flex flex-col items-center text-center px-6 py-16">
+          <FolderKanban
+            className="w-6 h-6 mb-4"
+            strokeWidth={1.5}
+            style={{ color: "var(--color-muted)" }}
+            aria-hidden="true"
+          />
+          <p className="text-base font-semibold mb-1" style={{ color: "var(--color-ink)" }}>
             No projects yet
           </p>
-          <p
-            className="text-sm mb-4"
-            style={{ color: "rgb(var(--text-secondary))" }}
-          >
+          <p className="text-sm mb-6 max-w-xs" style={{ color: "var(--color-muted)" }}>
             {user?.is_manager
-              ? "Create your first project to get started"
-              : "Ask your manager to invite you to a project"}
+              ? "Create a project to start planning sprints and tracking issues"
+              : "Ask a project manager to invite you, then it will show up here"}
           </p>
           {user?.is_manager && (
-            <Button size="sm" onClick={() => setModalOpen(true)}>
+            <Button
+              leftIcon={<Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />}
+              onClick={() => setModalOpen(true)}
+            >
               Create project
             </Button>
           )}
@@ -193,25 +168,21 @@ export function Dashboard() {
       )}
 
       {/* Projects grid */}
-      {!isLoading && !isError && projects && projects.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {projects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              onClick={() => navigate(`/project/${project.id}`)}
-            />
+      {!isLoading && !isError && count > 0 && (
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {projects!.map((project) => (
+            <li key={project.id}>
+              <ProjectCard
+                project={project}
+                onClick={() => navigate(`/project/${project.id}`)}
+              />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {/* Create Project Modal */}
-      <Modal
-        open={modalOpen}
-        onClose={handleModalClose}
-        title="Create project"
-        size="sm"
-      >
+      <Modal open={modalOpen} onClose={handleModalClose} title="Create project" size="sm">
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <Input
             label="Project name"
@@ -223,53 +194,40 @@ export function Dashboard() {
           <Input
             label="Project key"
             placeholder="FLOW"
-            hint="Unique identifier used in issue keys e.g. FLOW-1"
+            hint="Capital letters and numbers. Starts every issue key, as in FLOW-1"
             error={errors.key?.message}
             {...register("key")}
           />
 
-          <div className="flex flex-col gap-1.5">
-            <label
-              className="text-sm font-medium"
-              style={{ color: "rgb(var(--text-primary))" }}
-            >
+          <fieldset className="flex flex-col">
+            <legend className="text-sm font-medium mb-1.5" style={{ color: "var(--color-ink)" }}>
               Project type
-            </label>
-            <div className="flex gap-3">
+            </legend>
+            <div className="choice-group grid-cols-2">
               {(["scrum", "kanban"] as const).map((type) => (
-                <label
-                  key={type}
-                  className="flex items-center gap-2 cursor-pointer"
-                >
-                  <input
-                    type="radio"
-                    value={type}
-                    {...register("type")}
-                    className="accent-blue-600"
-                  />
-                  <span
-                    className="text-sm capitalize"
-                    style={{ color: "rgb(var(--text-primary))" }}
-                  >
+                <label key={type} className="choice">
+                  <input type="radio" value={type} {...register("type")} />
+                  <span className="text-sm font-medium capitalize" style={{ color: "var(--color-ink)" }}>
                     {type}
+                  </span>
+                  <span className="text-xs" style={{ color: "var(--color-muted)" }}>
+                    {type === "scrum"
+                      ? "Sprints, story points, burndown"
+                      : "Continuous flow, no sprints"}
                   </span>
                 </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
-          <div className="flex gap-3 justify-end pt-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handleModalClose}
-            >
+          <FormActions>
+            <Button type="button" variant="secondary" onClick={handleModalClose}>
               Cancel
             </Button>
             <Button type="submit" loading={isPending}>
               Create project
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Modal>
     </div>
@@ -285,78 +243,52 @@ interface ProjectCardProps {
 
 function ProjectCard({ project, onClick }: ProjectCardProps) {
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className="rounded-xl p-5 cursor-pointer transition-shadow hover:shadow-md"
-      style={{
-        backgroundColor: "rgb(var(--surface))",
-        border: "1px solid rgb(var(--border))",
-      }}
+      className="stock-card stock-card--interactive flex flex-col w-full h-full p-5 text-left"
     >
-      {/* Project key badge */}
-      <div className="flex items-start justify-between mb-3">
-        <span
-          className="text-xs font-bold px-2 py-1 rounded-md"
-          style={{
-            backgroundColor: "rgb(var(--accent-light))",
-            color: "rgb(var(--accent))",
-          }}
-        >
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <span className="fig text-xs" style={{ color: "var(--color-ink-2)" }}>
           {project.key}
         </span>
-        <span
-          className="text-xs px-2 py-1 rounded-full capitalize"
-          style={{
-            backgroundColor: "rgb(var(--surface-alt))",
-            color: "rgb(var(--text-secondary))",
-          }}
-        >
-          {project.type}
-        </span>
+        <span className="tag capitalize">{project.type}</span>
       </div>
 
-      {/* Name */}
-      <h3
-        className="text-sm font-semibold mb-1 truncate"
-        style={{ color: "rgb(var(--text-primary))" }}
+      <h2
+        className="text-base font-semibold truncate w-full"
+        style={{ color: "var(--color-ink)" }}
       >
         {project.name}
-      </h3>
+      </h2>
+      {project.role && (
+        <p className="text-sm capitalize mt-0.5" style={{ color: "var(--color-muted)" }}>
+          {project.role}
+        </p>
+      )}
 
-      {/* Role */}
-      <p
-        className="text-xs mb-4 capitalize"
-        style={{ color: "rgb(var(--text-secondary))" }}
+      {/* Spacer keeps every card's footer on the same line in a row */}
+      <div className="flex-1 min-h-6" aria-hidden="true" />
+
+      <div
+        className="flex items-center justify-between gap-2 w-full pt-4"
+        style={{ borderTop: "1px solid var(--color-rule)" }}
       >
-        {project.role}
-      </p>
-
-      {/* Footer */}
-      <div className="flex items-center justify-between">
-        {project.owner && (
-          <div className="flex items-center gap-1.5">
-            <Avatar
-              name={project.owner.name}
-              handle={project.owner.user_handle}
-              size="sm"
-            />
-            <span
-              className="text-xs"
-              style={{ color: "rgb(var(--text-tertiary))" }}
-            >
+        {project.owner ? (
+          <span className="flex items-center gap-2 min-w-0">
+            <Avatar name={project.owner.name} handle={project.owner.user_handle} size="sm" />
+            <span className="text-xs truncate" style={{ color: "var(--color-ink-2)" }}>
               {project.owner.name}
             </span>
-          </div>
+          </span>
+        ) : (
+          <span />
         )}
-        <span
-          className="text-xs"
-          style={{ color: "rgb(var(--text-tertiary))" }}
-        >
-          {formatDistanceToNow(new Date(project.created_at), {
-            addSuffix: true,
-          })}
+        <span className="text-xs flex-shrink-0" style={{ color: "var(--color-muted)" }}>
+          Created{" "}
+          {formatDistanceToNow(new Date(project.created_at), { addSuffix: true })}
         </span>
       </div>
-    </div>
+    </button>
   );
 }

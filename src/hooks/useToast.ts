@@ -1,5 +1,6 @@
 import toast from "react-hot-toast";
 import type { ToastType } from "../types";
+import { toastIcons } from "../lib/toastIcons";
 
 interface ToastOptions {
   type: ToastType;
@@ -20,9 +21,9 @@ export function useToast() {
       case "loading":
         return toast.loading(message, options);
       case "warning":
-        return toast(message, { ...options, icon: "⚠️" });
+        return toast(message, { ...options, icon: toastIcons.warning });
       case "info":
-        return toast(message, { ...options, icon: "ℹ️" });
+        return toast(message, { ...options, icon: toastIcons.info });
     }
   };
 

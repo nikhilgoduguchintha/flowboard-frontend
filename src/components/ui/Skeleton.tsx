@@ -7,8 +7,8 @@ interface SkeletonProps {
 export function Skeleton({ className }: SkeletonProps) {
   return (
     <div
-      className={cn("animate-pulse rounded-md", className)}
-      style={{ backgroundColor: "rgb(var(--surface-alt))" }}
+      className={cn("animate-pulse motion-reduce:animate-none rounded-md", className)}
+      style={{ backgroundColor: "var(--surface-alt)" }}
     />
   );
 }
@@ -20,8 +20,8 @@ export function CardSkeleton() {
     <div
       className="rounded-lg p-3 space-y-2"
       style={{
-        backgroundColor: "rgb(var(--surface))",
-        border: "1px solid rgb(var(--border))",
+        backgroundColor: "var(--surface)",
+        border: "1px solid var(--border)",
       }}
     >
       <Skeleton className="h-3 w-16" />
@@ -61,7 +61,7 @@ export function RowSkeleton() {
   return (
     <div
       className="flex items-center gap-3 px-4 py-3"
-      style={{ borderBottom: "1px solid rgb(var(--border))" }}
+      style={{ borderBottom: "1px solid var(--border)" }}
     >
       <Skeleton className="h-4 w-4" />
       <Skeleton className="h-4 w-16" />

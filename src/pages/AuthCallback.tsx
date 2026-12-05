@@ -37,13 +37,14 @@ export function AuthCallback() {
   return (
     <div
       className="flex items-center justify-center min-h-screen"
-      style={{ backgroundColor: "rgb(var(--background))" }}
+      style={{ backgroundColor: "var(--background)" }}
     >
       <div className="flex flex-col items-center gap-3">
         {/* Spinner */}
         <svg
-          className="w-8 h-8 animate-spin"
-          style={{ color: "rgb(var(--accent))" }}
+          className="w-8 h-8 animate-spin motion-reduce:animate-none"
+          style={{ color: "var(--color-ink-2)" }}
+          aria-hidden="true"
           fill="none"
           viewBox="0 0 24 24"
         >
@@ -61,8 +62,8 @@ export function AuthCallback() {
             d="M4 12a8 8 0 018-8v8z"
           />
         </svg>
-        <p className="text-sm" style={{ color: "rgb(var(--text-secondary))" }}>
-          Signing you in...
+        <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+          Signing you in…
         </p>
       </div>
     </div>

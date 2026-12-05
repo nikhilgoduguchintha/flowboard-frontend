@@ -2,22 +2,27 @@ import { useNavigate } from "react-router-dom";
 import { cn } from "../../lib/utils";
 import { Avatar } from "./Avatar";
 import { IssueKey } from "./IssueKey";
-import { getTypeColors } from "../../utils/typeColors";
-import { getPriorityColors } from "../../utils/priorityColors";
-// import { STATUS_LABELS } from "../../utils/statusColors";
+import { getTypeColors, TYPE_ICONS, TYPE_LABELS } from "../../utils/typeColors";
+import {
+  getPriorityColors,
+  PRIORITY_ICONS,
+  PRIORITY_LABELS,
+} from "../../utils/priorityColors";
 import type { Issue } from "../../types";
 
 interface IssueCardProps {
   issue: Issue;
-  projectKey: string;
+  projectId: string;
   onClick?: () => void;
   dragging?: boolean;
   className?: string;
 }
 
+// An issue as a cotton index card: key and priority across the top,
+// the title, then type, points and assignee along the foot.
 export function IssueCard({
   issue,
-  projectKey,
+  projectId,
   onClick,
   dragging = false,
   className,
@@ -25,6 +30,13 @@ export function IssueCard({
   const navigate = useNavigate();
   const typeColors = getTypeColors(issue.type);
   const priorityColors = getPriorityColors(issue.priority);
+  const TypeIcon = TYPE_ICONS[issue.type];
+  const PriorityIcon = PRIORITY_ICONS[issue.priority];
+
+  const isOverdue =
+    !!issue.due_date &&
+    new Date(issue.due_date) < new Date() &&
+    issue.status !== "done";
 
   const handleClick = () => {
     if (onClick) {
@@ -38,57 +50,56 @@ export function IssueCard({
     <div
       onClick={handleClick}
       className={cn(
-        "rounded-lg p-3 cursor-pointer",
-        "transition-shadow hover:shadow-md",
-        dragging && "shadow-lg rotate-1 opacity-90",
+        "stock-card stock-card--interactive p-3",
+        dragging && "stock-card--lifted",
         className
       )}
-      style={{
-        backgroundColor: "rgb(var(--surface))",
-        border: "1px solid rgb(var(--border))",
-      }}
     >
-      {/* Top row — issue key + priority */}
+      {/* Top row: issue key + priority */}
       <div className="flex items-center justify-between mb-2">
-        <IssueKey
-          projectKey={projectKey}
-          issueNumber={issue.issue_number}
-          clickable={false}
-        />
+        <IssueKey projectId={projectId} issueNumber={issue.issue_number} />
         <span
-          className="w-2 h-2 rounded-full"
-          style={{ backgroundColor: priorityColors.icon }}
-          title={issue.priority}
-        />
+          className="flex items-center"
+          style={{ color: priorityColors.icon }}
+          title={`${PRIORITY_LABELS[issue.priority]} priority`}
+        >
+          <PriorityIcon className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          <span className="sr-only">{PRIORITY_LABELS[issue.priority]} priority</span>
+        </span>
       </div>
 
       {/* Title */}
       <p
         className="text-sm font-medium leading-snug mb-3 line-clamp-2"
-        style={{ color: "rgb(var(--text-primary))" }}
+        style={{ color: "var(--color-print)" }}
       >
         {issue.title}
       </p>
 
-      {/* Bottom row — type badge + assignee */}
-      <div className="flex items-center justify-between">
+      {/* Foot: type + points + assignee */}
+      <div className="flex items-center justify-between gap-2">
         <span
-          className="text-xs font-medium px-1.5 py-0.5 rounded"
-          style={{
-            backgroundColor: typeColors.bg,
-            color: typeColors.text,
-          }}
+          className="inline-flex items-center gap-1.5 text-xs"
+          style={{ color: typeColors.text }}
         >
-          {issue.type}
+          <TypeIcon
+            className="w-3.5 h-3.5"
+            strokeWidth={1.75}
+            style={{ color: typeColors.icon }}
+            aria-hidden="true"
+          />
+          {TYPE_LABELS[issue.type]}
         </span>
 
         <div className="flex items-center gap-2">
           {issue.story_points !== null && (
             <span
-              className="text-xs font-medium"
-              style={{ color: "rgb(var(--text-tertiary))" }}
+              className="fig text-xs"
+              style={{ color: "var(--color-muted)" }}
+              title={`${issue.story_points} story points`}
             >
               {issue.story_points}
+              <span className="sr-only"> story points</span>
             </span>
           )}
 
@@ -101,8 +112,8 @@ export function IssueCard({
             />
           ) : (
             <div
-              className="w-6 h-6 rounded-full border-2 border-dashed"
-              style={{ borderColor: "rgb(var(--border-strong))" }}
+              className="w-6 h-6 rounded-full border border-dashed"
+              style={{ borderColor: "var(--color-rule-2)" }}
               title="Unassigned"
             />
           )}
@@ -110,19 +121,23 @@ export function IssueCard({
       </div>
 
       {/* Due date warning */}
-      {issue.due_date &&
-        new Date(issue.due_date) < new Date() &&
-        issue.status !== "done" && (
-          <div
-            className="mt-2 pt-2 text-xs font-medium"
-            style={{
-              color: "rgb(var(--error))",
-              borderTop: "1px solid rgb(var(--border))",
-            }}
-          >
-            Overdue · {new Date(issue.due_date).toLocaleDateString()}
-          </div>
-        )}
+      {isOverdue && (
+        <div
+          className="mt-3 pt-2 text-xs font-medium"
+          style={{
+            color: "var(--color-error)",
+            borderTop: "1px solid var(--color-rule)",
+          }}
+        >
+          Overdue since{" "}
+          <span className="tabular-nums">
+            {new Date(issue.due_date!).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+            })}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

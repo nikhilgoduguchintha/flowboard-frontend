@@ -10,38 +10,20 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   rightIcon?: React.ReactNode;
 }
 
-const VARIANT_STYLES: Record<ButtonVariant, React.CSSProperties> = {
-  primary: {
-    backgroundColor: "rgb(var(--accent))",
-    color: "#ffffff",
-    border: "1px solid transparent",
-  },
-  secondary: {
-    backgroundColor: "rgb(var(--surface))",
-    color: "rgb(var(--text-primary))",
-    border: "1px solid rgb(var(--border))",
-  },
-  ghost: {
-    backgroundColor: "transparent",
-    color: "rgb(var(--text-secondary))",
-    border: "1px solid transparent",
-  },
-  destructive: {
-    backgroundColor: "#FEE2E2",
-    color: "#DC2626",
-    border: "1px solid #FECACA",
-  },
-  outline: {
-    backgroundColor: "transparent",
-    color: "rgb(var(--accent))",
-    border: "1px solid rgb(var(--accent))",
-  },
+// Letterpress card controls (globals.css): the primary is ink board stock,
+// the rest are cotton cards; ghost stays flat for toolbars.
+const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  primary: "btn--ink",
+  secondary: "btn--card",
+  outline: "btn--card",
+  destructive: "btn--card btn--danger",
+  ghost: "btn--ghost",
 };
 
-const SIZE_STYLES = {
-  sm: "px-3 py-1.5 text-xs rounded-md gap-1.5",
-  md: "px-4 py-2   text-sm rounded-lg gap-2",
-  lg: "px-5 py-2.5 text-sm rounded-lg gap-2",
+const SIZE_CLASSES = {
+  sm: "btn--sm",
+  md: "",
+  lg: "btn--lg",
 };
 
 export function Button({
@@ -60,15 +42,13 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center font-medium",
-        "transition-opacity cursor-pointer",
-        "focus-visible:outline-2",
-        SIZE_STYLES[size],
-        isDisabled && "opacity-50 cursor-not-allowed",
+        "btn",
+        VARIANT_CLASSES[variant],
+        SIZE_CLASSES[size],
         className
       )}
-      style={VARIANT_STYLES[variant]}
       disabled={isDisabled}
+      aria-busy={loading || undefined}
       {...props}
     >
       {loading ? <Spinner size="sm" /> : leftIcon}

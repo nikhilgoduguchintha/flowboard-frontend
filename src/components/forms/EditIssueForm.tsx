@@ -8,6 +8,7 @@ import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
 import { applyServerFieldErrors } from "../../utils/formErrors";
 import { FormOptionsGate } from "./FormOptionsGate";
+import { FormActions, FormField, FormSection, FormSelect, FormTextarea } from "./fields";
 import type { Issue, IssueStatus, IssuePriority } from "../../types";
 
 const schema = z.object({
@@ -68,76 +69,6 @@ interface EditIssueFormProps {
   projectId: string;
   onSuccess?: () => void;
   onCancel?: () => void;
-}
-
-// ─── Reusable field wrapper ───────────────────────────────────────────────────
-function FormField({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label
-        className="text-xs font-semibold uppercase tracking-wide"
-        style={{ color: "rgb(var(--text-tertiary))" }}
-      >
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p className="text-xs" style={{ color: "rgb(var(--error))" }}>
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-// ─── Reusable select ─────────────────────────────────────────────────────────
-function FormSelect({
-  children,
-  ...props
-}: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select
-      {...props}
-      className="w-full px-3 py-2 text-sm rounded-lg transition-colors focus:outline-2"
-      style={{
-        backgroundColor: "rgb(var(--surface-alt))",
-        color: "rgb(var(--text-primary))",
-        border: "1px solid rgb(var(--border))",
-      }}
-    >
-      {children}
-    </select>
-  );
-}
-
-// ─── Divider ─────────────────────────────────────────────────────────────────
-function Divider({ label }: { label: string }) {
-  return (
-    <div className="flex items-center gap-3 py-1">
-      <div
-        className="flex-1 h-px"
-        style={{ backgroundColor: "rgb(var(--border))" }}
-      />
-      <span
-        className="text-xs font-medium"
-        style={{ color: "rgb(var(--text-tertiary))" }}
-      >
-        {label}
-      </span>
-      <div
-        className="flex-1 h-px"
-        style={{ backgroundColor: "rgb(var(--border))" }}
-      />
-    </div>
-  );
 }
 
 // ─── Form ─────────────────────────────────────────────────────────────────────
@@ -207,7 +138,7 @@ export function EditIssueForm({
         if (sprintsQuery.isError) void sprintsQuery.refetch();
       }}
     >
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       {/* Title */}
       <Input
         label="Title"
@@ -217,37 +148,31 @@ export function EditIssueForm({
 
       {/* Description */}
       <FormField label="Description" error={errors.description?.message}>
-        <textarea
+        <FormTextarea
           {...register("description")}
           rows={4}
-          className="w-full px-3 py-2 text-sm rounded-lg resize-none transition-colors focus:outline-2"
-          style={{
-            backgroundColor: "rgb(var(--surface-alt))",
-            color: "rgb(var(--text-primary))",
-            border: "1px solid rgb(var(--border))",
-          }}
         />
       </FormField>
 
-      <Divider label="Details" />
+      <FormSection label="Details" />
 
       {/* Priority + Status */}
       <div className="grid grid-cols-2 gap-3">
         <FormField label="Priority" error={errors.priority?.message}>
           <FormSelect {...register("priority")}>
-            <option value="low">🟢 Low</option>
-            <option value="medium">🟡 Medium</option>
-            <option value="high">🟠 High</option>
-            <option value="critical">🔴 Critical</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
           </FormSelect>
         </FormField>
 
         <FormField label="Status" error={errors.status?.message}>
           <FormSelect {...register("status")}>
             <option value="backlog">Backlog</option>
-            <option value="todo">Todo</option>
-            <option value="in_progress">In Progress</option>
-            <option value="in_review">In Review</option>
+            <option value="todo">To do</option>
+            <option value="in_progress">In progress</option>
+            <option value="in_review">In review</option>
             <option value="testing">Testing</option>
             <option value="done">Done</option>
             <option value="resolved">Resolved</option>
@@ -300,20 +225,8 @@ export function EditIssueForm({
       </div>
 
       {/* Actions */}
-      <div
-        className="flex gap-3 justify-end items-center pt-3 mt-1"
-        style={{ borderTop: "1px solid rgb(var(--border))" }}
-      >
-        {/* Explain why Save is disabled — it only enables once a field changes */}
-        {!isDirty && (
-          <span
-            className="mr-auto text-xs"
-            style={{ color: "rgb(var(--text-tertiary))" }}
-            aria-live="polite"
-          >
-            No changes to save
-          </span>
-        )}
+      {/* The note explains why Save is disabled: it enables once a field changes */}
+      <FormActions note={!isDirty ? "No changes to save" : undefined}>
         {onCancel && (
           <Button type="button" variant="secondary" onClick={onCancel}>
             Cancel
@@ -322,7 +235,7 @@ export function EditIssueForm({
         <Button type="submit" loading={isPending} disabled={!isDirty}>
           Save changes
         </Button>
-      </div>
+      </FormActions>
     </form>
     </FormOptionsGate>
   );

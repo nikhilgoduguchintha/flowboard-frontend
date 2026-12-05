@@ -16,6 +16,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { IssueCard } from "../../ui/IssueCard";
+import { Plus } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { CreateIssueForm } from "@/components/forms/CreateIssueForm";
 
@@ -25,9 +26,9 @@ interface KanbanBoardProps {
 
 const COLUMNS: { status: IssueStatus; label: string }[] = [
   { status: "backlog", label: "Backlog" },
-  { status: "todo", label: "Todo" },
-  { status: "in_progress", label: "In Progress" },
-  { status: "in_review", label: "In Review" },
+  { status: "todo", label: "To do" },
+  { status: "in_progress", label: "In progress" },
+  { status: "in_review", label: "In review" },
   { status: "done", label: "Done" },
 ];
 
@@ -79,16 +80,17 @@ export function KanbanBoard({ projectId }: KanbanBoardProps) {
     <div className="flex flex-col h-full">
       {/* Toolbar */}
       <div
-        className="flex items-center justify-between px-4 py-3 flex-shrink-0"
-        style={{ borderBottom: "1px solid rgb(var(--border))" }}
+        className="flex items-center justify-between gap-4 px-4 py-3 flex-shrink-0"
+        style={{ borderBottom: "1px solid var(--color-rule)" }}
       >
-        <span
-          className="text-sm font-medium"
-          style={{ color: "rgb(var(--text-primary))" }}
+        <h2 className="text-base font-semibold" style={{ color: "var(--color-ink)" }}>
+          Kanban board
+        </h2>
+        <Button
+          size="sm"
+          leftIcon={<Plus className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
+          onClick={() => setCreateOpen(true)}
         >
-          Kanban Board
-        </span>
-        <Button size="sm" onClick={() => setCreateOpen(true)}>
           Add issue
         </Button>
       </div>
@@ -116,7 +118,7 @@ export function KanbanBoard({ projectId }: KanbanBoardProps) {
           {activeIssue && (
             <IssueCard
               issue={activeIssue}
-              projectKey={projectId.slice(0, 4).toUpperCase()}
+              projectId={projectId}
               dragging
             />
           )}

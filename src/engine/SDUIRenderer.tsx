@@ -18,7 +18,7 @@ export function SDUIRenderer({ layout, projectId, view }: SDUIRendererProps) {
   if (visibleSections.length === 0) {
     return (
       <div className="flex items-center justify-center h-full">
-        <p className="text-sm" style={{ color: "rgb(var(--text-tertiary))" }}>
+        <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
           Nothing to show here
         </p>
       </div>
