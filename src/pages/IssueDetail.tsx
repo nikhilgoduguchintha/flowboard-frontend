@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { issuesApi } from "../api/issues.api";
 import { commentsApi } from "../api/comments.api";
@@ -17,6 +17,10 @@ import { NotFoundError } from "../api/errors";
 import type { IssueStatus } from "../types";
 import { Modal } from "../components/ui/Modal";
 import { EditIssueForm } from "../components/forms/EditIssueForm";
+import { MentionTextarea } from "../components/ui/MentionTextarea";
+import type { MentionCandidate } from "../components/ui/MentionTextarea";
+import { MentionText } from "../components/ui/MentionText";
+import { useMembers } from "../hooks/useMembers";
 
 interface IssueDetailProps {
   issueId: string;
@@ -30,6 +34,31 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
   const queryClient = useQueryClient();
   const [comment, setComment] = useState("");
   const [editOpen, setEditOpen] = useState(false);
+
+  // Project members: suggested when typing "@", and used to highlight
+  // mentions in posted comments
+  const { data: members } = useMembers(projectId);
+  const mentionCandidates = useMemo<MentionCandidate[]>(
+    () =>
+      (members ?? [])
+        .filter((m) => m.users && m.user_id !== user?.id) // not yourself
+        .map((m) => ({
+          id: m.user_id,
+          name: m.users!.name,
+          handle: m.users!.user_handle,
+          avatarUrl: m.users!.avatar_seed,
+        })),
+    [members, user?.id]
+  );
+  const memberHandles = useMemo(
+    () =>
+      new Set(
+        (members ?? []).flatMap((m) =>
+          m.users ? [m.users.user_handle.toLowerCase()] : []
+        )
+      ),
+    [members]
+  );
 
   const {
     data: issue,
@@ -210,17 +239,12 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
                     className="flex-shrink-0 mt-1"
                   />
                   <div className="flex-1">
-                    <textarea
+                    <MentionTextarea
                       value={comment}
-                      onChange={(e) => setComment(e.target.value)}
-                      placeholder="Add a comment..."
+                      onChange={setComment}
+                      candidates={mentionCandidates}
+                      placeholder="Add a comment... Type @ to mention someone"
                       rows={3}
-                      className="w-full px-3 py-2 text-sm rounded-lg resize-none"
-                      style={{
-                        backgroundColor: "rgb(var(--surface))",
-                        color: "rgb(var(--text-primary))",
-                        border: "1px solid rgb(var(--border))",
-                      }}
                     />
                     <div className="flex justify-end mt-2">
                       <Button
@@ -292,7 +316,7 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
                         className="text-sm leading-relaxed"
                         style={{ color: "rgb(var(--text-secondary))" }}
                       >
-                        {c.content}
+                        <MentionText text={c.content} handles={memberHandles} />
                       </p>
                       {user?.id === c.author_id && (
                         <button

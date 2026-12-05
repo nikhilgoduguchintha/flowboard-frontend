@@ -43,9 +43,16 @@ export class ValidationError extends ApiError {
   }
 }
 
+export class RateLimitError extends ApiError {
+  constructor(message = "Too many requests — please wait a moment and try again") {
+    super(message, 429);
+    this.name = "RateLimitError";
+  }
+}
+
 export class ServerError extends ApiError {
-  constructor(message = "Something went wrong on our end") {
-    super(message, 500);
+  constructor(message = "Something went wrong on our end", status = 500) {
+    super(message, status);
     this.name = "ServerError";
   }
 }
@@ -74,8 +81,13 @@ export function createApiError(
       return new ForbiddenError(message);
     case 404:
       return new NotFoundError(message);
-    case 500:
+    case 429:
+      return new RateLimitError(message);
     default:
-      return new ServerError(message);
+      // Keep the real status: an unlisted 4xx is still a client error, not a
+      // server failure (this decides whether the request gets retried).
+      return status >= 500
+        ? new ServerError(message, status)
+        : new ApiError(message, status);
   }
 }

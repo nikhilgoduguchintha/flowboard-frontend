@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { issuesApi } from "../api/issues.api";
 import { useToast } from "./useToast";
+import { hasFieldErrors } from "../utils/formErrors";
 import type { Issue, IssueType, IssueStatus, IssuePriority } from "../types";
 
 // ─── Get all issues for a project ────────────────────────────────────────────
@@ -41,11 +42,13 @@ export function useCreateIssue(projectId: string) {
     mutationFn: (payload: {
       type: IssueType;
       title: string;
-      description?: string;
+      description?: string | null;
+      status?: IssueStatus;
       priority?: IssuePriority;
-      assigneeId?: string;
-      sprintId?: string;
-      storyPoints?: number;
+      assigneeId?: string | null;
+      sprintId?: string | null;
+      storyPoints?: number | null;
+      dueDate?: string | null;
     }) => issuesApi.create(projectId, payload),
 
     onSuccess: ({ issue, autoPromoted }) => {
@@ -60,8 +63,13 @@ export function useCreateIssue(projectId: string) {
     },
 
     onError: (err) => {
+      // Field errors are shown inline by the form; the toast just points there
       toast.error(
-        err instanceof Error ? err.message : "Failed to create issue"
+        hasFieldErrors(err)
+          ? "Please fix the highlighted fields"
+          : err instanceof Error
+            ? err.message
+            : "Failed to create issue"
       );
     },
   });
@@ -153,8 +161,13 @@ export function useUpdateIssue(projectId: string) {
     },
 
     onError: (err) => {
+      // Field errors are shown inline by the form; the toast just points there
       toast.error(
-        err instanceof Error ? err.message : "Failed to update issue"
+        hasFieldErrors(err)
+          ? "Please fix the highlighted fields"
+          : err instanceof Error
+            ? err.message
+            : "Failed to update issue"
       );
     },
   });

@@ -6,7 +6,9 @@ import { useMembers } from "../../hooks/useMembers";
 import { useSprints } from "../../hooks/useSprints";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
-import type { IssueType, IssuePriority } from "../../types";
+import { applyServerFieldErrors } from "../../utils/formErrors";
+import { FormOptionsGate } from "./FormOptionsGate";
+import type { IssueType, IssuePriority, IssueStatus } from "../../types";
 
 const schema = z.object({
   type: z.enum(["epic", "story", "task", "bug", "subtask"]),
@@ -28,12 +30,30 @@ const schema = z.object({
   storyPoints: z.preprocess(
     (val) =>
       val === "" || val === null || val === undefined ? undefined : Number(val),
-    z.number().min(0).max(100).optional()
+    z
+      .number()
+      .int("Story points must be a whole number")
+      .min(0)
+      .max(100)
+      .optional()
   ),
   dueDate: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
+
+// Fields this form renders — server errors for these are shown inline
+const CREATE_FIELDS = [
+  "type",
+  "title",
+  "description",
+  "priority",
+  "status",
+  "assigneeId",
+  "sprintId",
+  "storyPoints",
+  "dueDate",
+] as const;
 
 interface CreateIssueFormProps {
   projectId: string;
@@ -120,12 +140,15 @@ export function CreateIssueForm({
   onCancel,
 }: CreateIssueFormProps) {
   const { mutate: createIssue, isPending } = useCreateIssue(projectId);
-  const { data: members } = useMembers(projectId);
-  const { data: sprints } = useSprints(projectId);
+  const membersQuery = useMembers(projectId);
+  const sprintsQuery = useSprints(projectId);
+  const members = membersQuery.data;
+  const sprints = sprintsQuery.data;
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(schema),
@@ -142,20 +165,38 @@ export function CreateIssueForm({
       {
         type: values.type as IssueType,
         title: values.title,
-        description: values.description,
+        // Omit empty optional fields — the API rejects "" (null/absent = unset)
+        description: values.description?.trim() || undefined,
+        // Backend still auto-promotes "backlog" → "todo" when a sprint is set
+        status: values.status as IssueStatus,
         priority: values.priority as IssuePriority,
         assigneeId: values.assigneeId || undefined,
         sprintId: values.sprintId || undefined,
         storyPoints: values.storyPoints,
+        dueDate: values.dueDate || undefined,
       },
-      { onSuccess }
+      {
+        onSuccess,
+        onError: (err) =>
+          applyServerFieldErrors(err, setError, CREATE_FIELDS),
+      }
     );
   };
 
   return (
+    // Fields mount only after members & sprints load, so the Assignee/Sprint
+    // selects get their default values while their options exist
+    <FormOptionsGate
+      loading={membersQuery.isPending || sprintsQuery.isPending}
+      error={membersQuery.isError || sprintsQuery.isError}
+      onRetry={() => {
+        if (membersQuery.isError) void membersQuery.refetch();
+        if (sprintsQuery.isError) void sprintsQuery.refetch();
+      }}
+    >
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       {/* Type */}
-      <FormField label="Issue type">
+      <FormField label="Issue type" error={errors.type?.message}>
         <FormSelect {...register("type")}>
           <option value="task">🔧 Task</option>
           <option value="story">📖 Story</option>
@@ -174,7 +215,7 @@ export function CreateIssueForm({
       />
 
       {/* Description */}
-      <FormField label="Description">
+      <FormField label="Description" error={errors.description?.message}>
         <textarea
           {...register("description")}
           placeholder="Add more detail..."
@@ -192,7 +233,7 @@ export function CreateIssueForm({
 
       {/* Priority + Status */}
       <div className="grid grid-cols-2 gap-3">
-        <FormField label="Priority">
+        <FormField label="Priority" error={errors.priority?.message}>
           <FormSelect {...register("priority")}>
             <option value="low">🟢 Low</option>
             <option value="medium">🟡 Medium</option>
@@ -201,7 +242,7 @@ export function CreateIssueForm({
           </FormSelect>
         </FormField>
 
-        <FormField label="Status">
+        <FormField label="Status" error={errors.status?.message}>
           <FormSelect {...register("status")}>
             <option value="backlog">Backlog</option>
             <option value="todo">Todo</option>
@@ -214,7 +255,7 @@ export function CreateIssueForm({
       </div>
 
       {/* Assignee */}
-      <FormField label="Assignee">
+      <FormField label="Assignee" error={errors.assigneeId?.message}>
         <FormSelect {...register("assigneeId")}>
           <option value="">Unassigned</option>
           {members?.map((m) => (
@@ -226,7 +267,7 @@ export function CreateIssueForm({
       </FormField>
 
       {/* Sprint */}
-      <FormField label="Sprint">
+      <FormField label="Sprint" error={errors.sprintId?.message}>
         <FormSelect {...register("sprintId")}>
           <option value="">Backlog (no sprint)</option>
           {sprints
@@ -248,7 +289,12 @@ export function CreateIssueForm({
           error={errors.storyPoints?.message}
           {...register("storyPoints")}
         />
-        <Input label="Due date" type="date" {...register("dueDate")} />
+        <Input
+          label="Due date"
+          type="date"
+          error={errors.dueDate?.message}
+          {...register("dueDate")}
+        />
       </div>
 
       {/* Actions */}
@@ -266,5 +312,6 @@ export function CreateIssueForm({
         </Button>
       </div>
     </form>
+    </FormOptionsGate>
   );
 }

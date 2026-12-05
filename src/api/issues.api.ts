@@ -31,14 +31,14 @@ export const issuesApi = {
     payload: {
       type: IssueType;
       title: string;
-      description?: string;
+      description?: string | null;
       status?: IssueStatus;
       priority?: IssuePriority;
-      assigneeId?: string;
-      sprintId?: string;
-      parentId?: string;
-      storyPoints?: number;
-      dueDate?: string;
+      assigneeId?: string | null;
+      sprintId?: string | null;
+      parentId?: string | null;
+      storyPoints?: number | null;
+      dueDate?: string | null;
       typeFields?: Record<string, unknown>;
     }
   ) =>

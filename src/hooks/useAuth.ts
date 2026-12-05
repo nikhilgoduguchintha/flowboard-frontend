@@ -28,13 +28,18 @@ export function useAuth() {
 
   const logout = async () => {
     try {
+      // Backend revokes the session's refresh token server-side
       await authApi.logout();
     } catch {
-      // ignore
+      // Still log out locally if the backend is unreachable
     } finally {
+      // Clear the stored session. scope "local" skips a second revoke call;
+      // it removes the tokens even when offline and fires SIGNED_OUT, which
+      // resets AuthContext. (setSession with empty tokens throws and clears
+      // nothing, which is why logout used to bounce back to the dashboard.)
+      await supabase.auth.signOut({ scope: "local" });
       queryClient.clear();
-      await supabase.auth.setSession({ access_token: "", refresh_token: "" });
-      navigate("/login");
+      navigate("/login", { replace: true });
     }
   };
 

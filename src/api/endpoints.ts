@@ -52,6 +52,10 @@ export const ENDPOINTS = {
     clearCache: `${BASE}/layout/cache`,
   },
 
+  activity: {
+    getAll: (projectId: string) => `${BASE}/projects/${projectId}/activity`,
+  },
+
   search: {
     query: (projectId: string) => `${BASE}/projects/${projectId}/search`,
   },

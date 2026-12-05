@@ -6,6 +6,8 @@ import { useMembers } from "../../hooks/useMembers";
 import { useSprints } from "../../hooks/useSprints";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
+import { applyServerFieldErrors } from "../../utils/formErrors";
+import { FormOptionsGate } from "./FormOptionsGate";
 import type { Issue, IssueStatus, IssuePriority } from "../../types";
 
 const schema = z.object({
@@ -24,11 +26,42 @@ const schema = z.object({
   ]),
   assigneeId: z.string().nullable().optional(),
   sprintId: z.string().nullable().optional(),
-  storyPoints: z.coerce.number().min(0).max(100).nullable().optional(),
+  // An empty input means "no estimate" — keep it null instead of coercing to 0
+  storyPoints: z.preprocess(
+    (val) =>
+      val === "" || val === null || val === undefined ? null : Number(val),
+    z
+      .number()
+      .int("Story points must be a whole number")
+      .min(0)
+      .max(100)
+      .nullable()
+  ),
   dueDate: z.string().nullable().optional(),
 });
 
-type FormValues = z.infer<typeof schema>;
+type FormInput = z.input<typeof schema>;
+type FormValues = z.output<typeof schema>;
+
+// Fields this form renders — server errors for these are shown inline
+const EDIT_FIELDS = [
+  "title",
+  "description",
+  "priority",
+  "status",
+  "assigneeId",
+  "sprintId",
+  "storyPoints",
+  "dueDate",
+] as const;
+
+// Empty <select>/<input> values arrive as "" — the API (and Postgres uuid/date
+// columns) need null to mean "unset".
+function emptyToNull(value: string | null | undefined): string | null {
+  return value === undefined || value === null || value.trim() === ""
+    ? null
+    : value;
+}
 
 interface EditIssueFormProps {
   issue: Issue;
@@ -115,14 +148,17 @@ export function EditIssueForm({
   onCancel,
 }: EditIssueFormProps) {
   const { mutate: updateIssue, isPending } = useUpdateIssue(projectId);
-  const { data: members } = useMembers(projectId);
-  const { data: sprints } = useSprints(projectId);
+  const membersQuery = useMembers(projectId);
+  const sprintsQuery = useSprints(projectId);
+  const members = membersQuery.data;
+  const sprints = sprintsQuery.data;
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isDirty },
-  } = useForm<FormValues>({
+  } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       title: issue.title,
@@ -132,7 +168,8 @@ export function EditIssueForm({
       assigneeId: issue.assignee_id,
       sprintId: issue.sprint_id,
       storyPoints: issue.story_points,
-      dueDate: issue.due_date ?? "",
+      // <input type="date"> needs YYYY-MM-DD
+      dueDate: issue.due_date?.slice(0, 10) ?? "",
     },
   });
 
@@ -142,20 +179,34 @@ export function EditIssueForm({
         issueId: issue.id,
         payload: {
           title: values.title,
-          description: values.description ?? null,
+          description: emptyToNull(values.description),
           priority: values.priority as IssuePriority,
           status: values.status as IssueStatus,
-          assigneeId: values.assigneeId ?? null,
-          sprintId: values.sprintId ?? null,
+          assigneeId: emptyToNull(values.assigneeId),
+          sprintId: emptyToNull(values.sprintId),
           storyPoints: values.storyPoints ?? null,
-          dueDate: values.dueDate ?? null,
+          dueDate: emptyToNull(values.dueDate),
         },
       },
-      { onSuccess }
+      {
+        onSuccess,
+        onError: (err) =>
+          applyServerFieldErrors(err, setError, EDIT_FIELDS),
+      }
     );
   };
 
   return (
+    // Fields mount only after members & sprints load, so the Assignee/Sprint
+    // selects get their default values while their options exist
+    <FormOptionsGate
+      loading={membersQuery.isPending || sprintsQuery.isPending}
+      error={membersQuery.isError || sprintsQuery.isError}
+      onRetry={() => {
+        if (membersQuery.isError) void membersQuery.refetch();
+        if (sprintsQuery.isError) void sprintsQuery.refetch();
+      }}
+    >
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       {/* Title */}
       <Input
@@ -165,7 +216,7 @@ export function EditIssueForm({
       />
 
       {/* Description */}
-      <FormField label="Description">
+      <FormField label="Description" error={errors.description?.message}>
         <textarea
           {...register("description")}
           rows={4}
@@ -182,7 +233,7 @@ export function EditIssueForm({
 
       {/* Priority + Status */}
       <div className="grid grid-cols-2 gap-3">
-        <FormField label="Priority">
+        <FormField label="Priority" error={errors.priority?.message}>
           <FormSelect {...register("priority")}>
             <option value="low">🟢 Low</option>
             <option value="medium">🟡 Medium</option>
@@ -191,7 +242,7 @@ export function EditIssueForm({
           </FormSelect>
         </FormField>
 
-        <FormField label="Status">
+        <FormField label="Status" error={errors.status?.message}>
           <FormSelect {...register("status")}>
             <option value="backlog">Backlog</option>
             <option value="todo">Todo</option>
@@ -206,7 +257,7 @@ export function EditIssueForm({
       </div>
 
       {/* Assignee */}
-      <FormField label="Assignee">
+      <FormField label="Assignee" error={errors.assigneeId?.message}>
         <FormSelect {...register("assigneeId")}>
           <option value="">Unassigned</option>
           {members?.map((m) => (
@@ -218,7 +269,7 @@ export function EditIssueForm({
       </FormField>
 
       {/* Sprint */}
-      <FormField label="Sprint">
+      <FormField label="Sprint" error={errors.sprintId?.message}>
         <FormSelect {...register("sprintId")}>
           <option value="">Backlog (no sprint)</option>
           {sprints
@@ -240,14 +291,29 @@ export function EditIssueForm({
           error={errors.storyPoints?.message}
           {...register("storyPoints")}
         />
-        <Input label="Due date" type="date" {...register("dueDate")} />
+        <Input
+          label="Due date"
+          type="date"
+          error={errors.dueDate?.message}
+          {...register("dueDate")}
+        />
       </div>
 
       {/* Actions */}
       <div
-        className="flex gap-3 justify-end pt-3 mt-1"
+        className="flex gap-3 justify-end items-center pt-3 mt-1"
         style={{ borderTop: "1px solid rgb(var(--border))" }}
       >
+        {/* Explain why Save is disabled — it only enables once a field changes */}
+        {!isDirty && (
+          <span
+            className="mr-auto text-xs"
+            style={{ color: "rgb(var(--text-tertiary))" }}
+            aria-live="polite"
+          >
+            No changes to save
+          </span>
+        )}
         {onCancel && (
           <Button type="button" variant="secondary" onClick={onCancel}>
             Cancel
@@ -258,5 +324,6 @@ export function EditIssueForm({
         </Button>
       </div>
     </form>
+    </FormOptionsGate>
   );
 }

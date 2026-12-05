@@ -1,7 +1,8 @@
 import { useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "../../../lib/supabase";
+import { makeApiCall } from "../../../api/makeApiCall";
+import { ENDPOINTS } from "../../../api/endpoints";
 import { ActivityItem } from "./ActivityItem";
 import { RowSkeleton } from "../../ui/Skeleton";
 import { PageError } from "../../ui/PageError";
@@ -31,16 +32,13 @@ export function ActivityFeed({ projectId }: ActivityFeedProps) {
     refetch,
   } = useQuery({
     queryKey: ["activity", projectId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("webhook_events")
-        .select("*")
-        .not("processed_at", "is", null)
-        .order("created_at", { ascending: false })
-        .limit(50);
-      if (error) throw error;
-      return data as ActivityEvent[];
-    },
+    // Served by the backend, which checks membership and filters by project.
+    queryFn: () =>
+      makeApiCall<ActivityEvent[]>({
+        method: "GET",
+        url: ENDPOINTS.activity.getAll(projectId),
+        unwrap: "events",
+      }),
     staleTime: 30_000,
     enabled: !!projectId,
   });

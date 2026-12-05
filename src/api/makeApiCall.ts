@@ -1,5 +1,4 @@
 import axios from "axios";
-import axiosRetry from "axios-retry";
 import { supabase } from "../lib/supabase";
 import { createApiError, NetworkError, AuthError } from "./errors";
 
@@ -13,25 +12,12 @@ const axiosInstance = axios.create({
   },
 });
 
-// ─── Retry Config ─────────────────────────────────────────────────────────────
-
-axiosRetry(axiosInstance, {
-  retries: 3,
-  retryDelay: axiosRetry.exponentialDelay,
-  retryCondition: (error) => {
-    const status = error.response?.status ?? 0;
-    const method = error.config?.method?.toUpperCase();
-
-    // Never retry 4xx — client errors (auth, validation, not found)
-    if (status >= 400 && status < 500) return false;
-
-    // Never retry non-GET requests with no response (CORS, network)
-    if (status === 0 && method !== "GET") return false;
-
-    // Retry 5xx and GET network errors
-    return axiosRetry.isNetworkOrIdempotentRequestError(error) || status >= 500;
-  },
-});
+// ─── Retries ──────────────────────────────────────────────────────────────────
+// Deliberately none at this layer. Reads are retried by React Query
+// (lib/queryClient.ts: network errors and 5xx, max 2 retries). Writes
+// (POST/PATCH/DELETE) are never retried: a request that timed out or got a
+// 5xx may still have been applied, and retrying could create duplicates.
+// Retrying here as well multiplied attempts (3 × 3 = up to 12 per read).
 
 // ─── Request Interceptor — Attach Token ──────────────────────────────────────
 

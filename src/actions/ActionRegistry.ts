@@ -171,7 +171,11 @@ export const ActionRegistry = {
       }
 
       case "notify_mentions": {
-        toast(action.message, { icon: "🔔" });
+        toast(action.message, {
+          icon: "🔔",
+          duration: 6000,
+          id: action.toastId as string | undefined,
+        });
         break;
       }
 

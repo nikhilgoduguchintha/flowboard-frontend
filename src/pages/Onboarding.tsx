@@ -93,7 +93,8 @@ function RoleCard({ selected, onClick, icon, title, description }: RoleCardProps
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function Onboarding() {
-  const { session, user, loading, refreshUser } = useAuthContext();
+  const { session, user, loading, profileError, refreshUser } =
+    useAuthContext();
   const navigate = useNavigate();
 
   const [selectedRole, setSelectedRole] = useState<"member" | "manager" | null>(null);
@@ -126,10 +127,12 @@ export function Onboarding() {
       navigate("/login", { replace: true });
       return;
     }
-    if (user) {
+    // Profile exists, or failed to load (dashboard's guard shows a retry) —
+    // either way this isn't a new user to onboard
+    if (user || profileError) {
       navigate("/dashboard", { replace: true });
     }
-  }, [loading, session, user, navigate]);
+  }, [loading, session, user, profileError, navigate]);
 
   const onSubmit = async (values: FormValues) => {
     if (!selectedRole) {
