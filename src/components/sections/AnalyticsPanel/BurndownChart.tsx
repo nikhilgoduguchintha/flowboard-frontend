@@ -1,5 +1,6 @@
 import { differenceInDays, format } from "date-fns";
 import type { Sprint, Issue } from "../../../types";
+import { parseDateOnly } from "../../../utils/dates";
 
 interface BurndownChartProps {
   projectId: string;
@@ -21,8 +22,8 @@ export function BurndownChart({ sprint, issues }: BurndownChartProps) {
     );
   }
 
-  const startDate = new Date(sprint.start_date);
-  const endDate = new Date(sprint.end_date);
+  const startDate = parseDateOnly(sprint.start_date);
+  const endDate = parseDateOnly(sprint.end_date);
   const totalPoints = issues.reduce((sum, i) => sum + (i.story_points ?? 0), 0);
   const donePoints = issues
     .filter((i) => i.status === "done")

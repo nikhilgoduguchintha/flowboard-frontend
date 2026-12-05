@@ -4,6 +4,7 @@ import { StatsCard } from "./StatsCard";
 import { BurndownChart } from "./BurndownChart";
 import { VelocityChart } from "./VelocityChart";
 import { Skeleton } from "../../ui/Skeleton";
+import { isOverdue, isSettled } from "../../../utils/overdue";
 
 interface AnalyticsPanelProps {
   projectId: string;
@@ -19,13 +20,9 @@ export function AnalyticsPanel({ projectId }: AnalyticsPanelProps) {
   const totalIssues = issues?.length ?? 0;
   const doneIssues = issues?.filter((i) => i.status === "done").length ?? 0;
   const openBugs =
-    issues?.filter((i) => i.type === "bug" && i.status !== "closed").length ??
+    issues?.filter((i) => i.type === "bug" && !isSettled(i.status)).length ??
     0;
-  const overdueIssues =
-    issues?.filter(
-      (i) =>
-        i.due_date && new Date(i.due_date) < new Date() && i.status !== "done"
-    ).length ?? 0;
+  const overdueIssues = issues?.filter(isOverdue).length ?? 0;
   const activeSprint = sprints?.find((s) => s.status === "active");
 
   return (

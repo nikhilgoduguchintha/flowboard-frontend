@@ -20,7 +20,7 @@ import {
 } from "@dnd-kit/core";
 import { IssueCard } from "../../ui/IssueCard";
 import { CalendarDays, Clock, Plus, TriangleAlert } from "lucide-react";
-import { differenceInCalendarDays, format, parseISO, startOfDay } from "date-fns";
+import { daysUntil, formatDateOnly } from "../../../utils/dates";
 
 interface SprintBoardProps {
   projectId: string;
@@ -36,11 +36,8 @@ const COLUMNS: { status: IssueStatus; label: string }[] = [
 
 // ─── Sprint Meta ──────────────────────────────────────────────────────────────
 
-// Sprint dates are plain dates ("2026-03-07"). parseISO reads them as local
-// dates; new Date() would read them as UTC midnight, which shifts them a day
-// in some time zones and ends the sprint at the start of its last day.
 function formatDate(dateStr: string) {
-  return format(parseISO(dateStr), "MMM d");
+  return formatDateOnly(dateStr);
 }
 
 type SprintTiming =
@@ -50,9 +47,7 @@ type SprintTiming =
 // A sprint stays active until a manager closes it, even after its end date.
 // The end date counts as a working day: the sprint runs until it is over.
 function getSprintTiming(endDate: string): SprintTiming {
-  const today = startOfDay(new Date());
-  const end = startOfDay(parseISO(endDate));
-  const daysLeft = differenceInCalendarDays(end, today);
+  const daysLeft = daysUntil(endDate);
 
   if (daysLeft < 0) {
     const daysPast = -daysLeft;

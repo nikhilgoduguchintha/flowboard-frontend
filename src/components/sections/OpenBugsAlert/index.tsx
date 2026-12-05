@@ -6,6 +6,7 @@ import {
   PRIORITY_ICONS,
   PRIORITY_LABELS,
 } from "../../../utils/priorityColors";
+import { isSettled } from "../../../utils/overdue";
 
 interface OpenBugsAlertProps {
   projectId: string;
@@ -16,9 +17,7 @@ export function OpenBugsAlert({ projectId, openBugs }: OpenBugsAlertProps) {
   const { setView, setType, setIssueId } = useIssueFilters();
   const { data: issues } = useIssues(projectId, { type: "bug" });
 
-  const openBugsList =
-    issues?.filter((i) => i.status !== "closed" && i.status !== "resolved") ??
-    [];
+  const openBugsList = issues?.filter((i) => !isSettled(i.status)) ?? [];
 
   if (openBugs === 0) return null;
 

@@ -9,6 +9,8 @@ import {
   PRIORITY_LABELS,
 } from "../../utils/priorityColors";
 import type { Issue } from "../../types";
+import { formatDateOnly } from "../../utils/dates";
+import { isOverdue } from "../../utils/overdue";
 
 interface IssueCardProps {
   issue: Issue;
@@ -33,10 +35,7 @@ export function IssueCard({
   const TypeIcon = TYPE_ICONS[issue.type];
   const PriorityIcon = PRIORITY_ICONS[issue.priority];
 
-  const isOverdue =
-    !!issue.due_date &&
-    new Date(issue.due_date) < new Date() &&
-    issue.status !== "done";
+  const overdue = isOverdue(issue);
 
   const handleClick = () => {
     if (onClick) {
@@ -121,7 +120,7 @@ export function IssueCard({
       </div>
 
       {/* Due date warning */}
-      {isOverdue && (
+      {overdue && (
         <div
           className="mt-3 pt-2 text-xs font-medium"
           style={{
@@ -131,10 +130,7 @@ export function IssueCard({
         >
           Overdue since{" "}
           <span className="tabular-nums">
-            {new Date(issue.due_date!).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-            })}
+            {formatDateOnly(issue.due_date!)}
           </span>
         </div>
       )}

@@ -1,10 +1,17 @@
 import { CalendarClock } from "lucide-react";
 import { useIssues } from "../../../hooks/useIssues";
 import { useIssueFilters } from "../../../hooks/useIssueFilters";
-import { formatDistanceToNow } from "date-fns";
+import { daysUntil } from "../../../utils/dates";
+import { isOverdue } from "../../../utils/overdue";
 
 interface OverdueAlertProps {
   projectId: string;
+}
+
+// "due yesterday", "due 3 days ago": whole calendar days, matching isPastDue
+function overdueLabel(dueDate: string): string {
+  const days = -daysUntil(dueDate);
+  return days === 1 ? "due yesterday" : `due ${days} days ago`;
 }
 
 export function OverdueAlert({ projectId }: OverdueAlertProps) {
@@ -14,10 +21,7 @@ export function OverdueAlert({ projectId }: OverdueAlertProps) {
   const overdue =
     issues?.filter(
       (i) =>
-        i.due_date &&
-        new Date(i.due_date) < new Date() &&
-        i.status !== "done" &&
-        i.status !== "closed"
+        isOverdue(i)
     ) ?? [];
 
   if (overdue.length === 0) return null;
@@ -51,10 +55,7 @@ export function OverdueAlert({ projectId }: OverdueAlertProps) {
                 {issue.title}
               </span>
               <span className="text-xs flex-shrink-0" style={{ color: "var(--color-error)" }}>
-                due{" "}
-                {formatDistanceToNow(new Date(issue.due_date!), {
-                  addSuffix: true,
-                })}
+                {overdueLabel(issue.due_date!)}
               </span>
             </button>
           </li>

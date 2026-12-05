@@ -26,6 +26,8 @@ import { MentionTextarea } from "../components/ui/MentionTextarea";
 import type { MentionCandidate } from "../components/ui/MentionTextarea";
 import { MentionText } from "../components/ui/MentionText";
 import { useMembers } from "../hooks/useMembers";
+import { formatDateOnly } from "../utils/dates";
+import { isOverdue } from "../utils/overdue";
 
 interface IssueDetailProps {
   issueId: string;
@@ -155,10 +157,7 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
   const typeColors = getTypeColors(issue.type);
   const TypeIcon = TYPE_ICONS[issue.type];
   const PriorityIcon = PRIORITY_ICONS[issue.priority];
-  const isOverdue =
-    !!issue.due_date &&
-    new Date(issue.due_date) < new Date() &&
-    issue.status !== "done";
+  const overdue = isOverdue(issue);
 
   return (
     <div className="min-h-full" style={{ backgroundColor: "var(--color-paper)" }}>
@@ -436,16 +435,12 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
               <DetailRow label="Due date">
                 <span
                   className="text-sm"
-                  style={{ color: isOverdue ? "var(--color-error)" : "var(--color-ink)" }}
+                  style={{ color: overdue ? "var(--color-error)" : "var(--color-ink)" }}
                 >
                   <span className="tabular-nums">
-                    {new Date(issue.due_date).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
+                    {formatDateOnly(issue.due_date, { year: true })}
                   </span>
-                  {isOverdue && <span className="block text-xs mt-0.5">Overdue</span>}
+                  {overdue && <span className="block text-xs mt-0.5">Overdue</span>}
                 </span>
               </DetailRow>
             )}
