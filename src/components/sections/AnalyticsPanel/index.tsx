@@ -26,7 +26,7 @@ export function AnalyticsPanel({ projectId }: AnalyticsPanelProps) {
   const activeSprint = sprints?.find((s) => s.status === "active");
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 space-y-6">
       <h2 className="text-base font-semibold" style={{ color: "var(--color-ink)" }}>
         Analytics
       </h2>

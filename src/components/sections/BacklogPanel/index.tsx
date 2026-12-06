@@ -44,7 +44,8 @@ export function BacklogPanel({ projectId }: BacklogPanelProps) {
   });
 
   return (
-    <div className="flex flex-col h-full">
+    // Sized by its rows, not the screen, so the sections below follow on
+    <div className="flex flex-col">
       {/* Header */}
       <div
         className="flex items-center justify-between px-4 py-3 flex-shrink-0"
@@ -109,7 +110,8 @@ export function BacklogPanel({ projectId }: BacklogPanelProps) {
 
       {/* Virtualised list */}
       {!isLoading && !isError && filtered.length > 0 && (
-        <div ref={parentRef} className="flex-1 overflow-auto">
+        // Grows with its rows up to 60% of the screen, then scrolls inside
+        <div ref={parentRef} className="overflow-auto" style={{ maxHeight: "60vh" }}>
           <div
             style={{ height: virtualizer.getTotalSize(), position: "relative" }}
           >
