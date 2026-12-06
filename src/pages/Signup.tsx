@@ -8,7 +8,7 @@ import { useAuth } from "../hooks/useAuth";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 import { ValidationError } from "../api/errors";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const schema = z
   .object({
@@ -58,6 +58,8 @@ export function Signup() {
     defaultValues: { isManager: false },
   });
   const navigate = useNavigate();
+  // Set once the account exists: the address the confirmation link went to
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && isLoggedIn) {
@@ -74,6 +76,7 @@ export function Signup() {
         userHandle: values.userHandle,
         isManager: values.isManager,
       });
+      setSentTo(values.email);
     } catch (err) {
       if (err instanceof ValidationError) {
         Object.entries(err.fields).forEach(([field, message]) => {
@@ -82,6 +85,25 @@ export function Signup() {
       }
     }
   };
+
+  if (sentTo) {
+    return (
+      <AuthShell
+        title="Check your email"
+        subtitle="Confirm your address to finish signing up"
+        footer={{ prompt: "Already confirmed?", linkLabel: "Sign in", to: "/login" }}
+      >
+        <p className="text-sm" style={{ color: "var(--color-ink-2)" }}>
+          We sent a link to{" "}
+          <span className="font-medium" style={{ color: "var(--color-ink)" }}>
+            {sentTo}
+          </span>
+          . Open it to confirm your email and you’ll be signed in. If it isn’t there, check your
+          spam folder.
+        </p>
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell

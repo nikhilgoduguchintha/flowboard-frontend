@@ -11,7 +11,7 @@ import { Button } from "../components/ui/Button";
 import { Skeleton } from "../components/ui/Skeleton";
 import { PageError } from "../components/ui/PageError";
 import { IssueKey } from "../components/ui/IssueKey";
-import { getStatusColors, STATUS_LABELS } from "../utils/statusColors";
+import { allowedStatuses, getStatusColors, STATUS_LABELS } from "../utils/statusColors";
 import {
   getPriorityColors,
   PRIORITY_ICONS,
@@ -22,6 +22,7 @@ import { NotFoundError } from "../api/errors";
 import type { IssueStatus } from "../types";
 import { Modal } from "../components/ui/Modal";
 import { EditIssueForm } from "../components/forms/EditIssueForm";
+import { FormActions } from "../components/forms/fields";
 import { MentionTextarea } from "../components/ui/MentionTextarea";
 import type { MentionCandidate } from "../components/ui/MentionTextarea";
 import { MentionText } from "../components/ui/MentionText";
@@ -41,6 +42,8 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
   const queryClient = useQueryClient();
   const [comment, setComment] = useState("");
   const [editOpen, setEditOpen] = useState(false);
+  // The comment waiting for delete confirmation, if any
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
 
   // Project members: suggested when typing "@", and used to highlight
   // mentions in posted comments
@@ -106,10 +109,11 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
     onError: () => toast.error("Failed to add comment"),
   });
 
-  const { mutate: deleteComment } = useMutation({
+  const { mutate: deleteComment, isPending: deleting } = useMutation({
     mutationFn: (commentId: string) => commentsApi.delete(commentId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["comments", issueId] });
+      setPendingDelete(null);
       toast.success("Comment deleted");
     },
     onError: () => toast.error("Failed to delete comment"),
@@ -153,6 +157,10 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
   }
 
   const statusColors = getStatusColors(issue.status);
+  // The type's statuses, plus the current one if older data falls outside them
+  const statusOptions = allowedStatuses(issue.type).includes(issue.status)
+    ? allowedStatuses(issue.type)
+    : [...allowedStatuses(issue.type), issue.status];
   const priorityColors = getPriorityColors(issue.priority);
   const typeColors = getTypeColors(issue.type);
   const TypeIcon = TYPE_ICONS[issue.type];
@@ -325,7 +333,7 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
                       {user?.id === c.author_id && (
                         <button
                           type="button"
-                          onClick={() => deleteComment(c.id)}
+                          onClick={() => setPendingDelete(c.id)}
                           className="row-btn flex items-center justify-center w-7 h-7 -my-1 -mr-1 rounded-md flex-shrink-0"
                           style={{ color: "var(--color-muted)" }}
                           aria-label="Delete your comment"
@@ -363,9 +371,9 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
                   className="field field--sm w-full font-medium"
                   style={{ color: statusColors.text, borderColor: statusColors.border }}
                 >
-                  {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                  {statusOptions.map((value) => (
                     <option key={value} value={value}>
-                      {label}
+                      {STATUS_LABELS[value]}
                     </option>
                   ))}
                 </select>
@@ -477,6 +485,31 @@ export function IssueDetail({ issueId, projectId, onClose }: IssueDetailProps) {
           }}
           onCancel={() => setEditOpen(false)}
         />
+      </Modal>
+
+      {/* Delete comment confirmation */}
+      <Modal
+        open={pendingDelete !== null}
+        onClose={() => setPendingDelete(null)}
+        title="Delete comment"
+        size="sm"
+      >
+        <p className="text-sm" style={{ color: "var(--color-ink-2)" }}>
+          Your comment will be removed for everyone. This can’t be undone.
+        </p>
+        <FormActions>
+          <Button type="button" variant="secondary" onClick={() => setPendingDelete(null)}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            loading={deleting}
+            onClick={() => pendingDelete && deleteComment(pendingDelete)}
+          >
+            Delete comment
+          </Button>
+        </FormActions>
       </Modal>
     </div>
   );

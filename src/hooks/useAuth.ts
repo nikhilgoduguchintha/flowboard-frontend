@@ -51,9 +51,9 @@ export function useAuth() {
     isManager?: boolean;
   }) => {
     try {
+      // The account can't sign in until the emailed link is clicked; the
+      // signup page then shows where the link went
       await authApi.signup(payload);
-      toast.success("Account created! Please log in.");
-      navigate("/login");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Signup failed");
       throw err;

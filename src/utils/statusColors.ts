@@ -1,4 +1,4 @@
-import type { IssueStatus } from "../types";
+import type { IssueStatus, IssueType } from "../types";
 
 interface ColorSet {
   bg: string;
@@ -75,19 +75,16 @@ export const STATUS_LABELS: Record<IssueStatus, string> = {
   closed: "Closed",
 };
 
-// Valid status transitions per issue type
-export const STATUS_TRANSITIONS: Record<string, IssueStatus[]> = {
-  epic: ["backlog", "in_progress", "done"],
-  story: ["backlog", "todo", "in_progress", "in_review", "done"],
-  task: ["backlog", "todo", "in_progress", "done"],
-  bug: [
-    "backlog",
-    "todo",
-    "in_progress",
-    "in_review",
-    "testing",
-    "resolved",
-    "closed",
-  ],
-  subtask: ["todo", "in_progress", "done"],
-};
+// Statuses each issue type can use, in workflow order. Every type moves
+// through the board's columns; testing, resolved and closed are a bug's own
+// steps. Keep in step with flowboard-backend/src/validators/issues.ts.
+const BUG_ONLY_STATUSES: IssueStatus[] = ["testing", "resolved", "closed"];
+
+export function allowedStatuses(type: IssueType): IssueStatus[] {
+  const all = Object.keys(STATUS_LABELS) as IssueStatus[];
+  return type === "bug" ? all : all.filter((s) => !BUG_ONLY_STATUSES.includes(s));
+}
+
+export function isStatusAllowed(type: IssueType, status: IssueStatus): boolean {
+  return allowedStatuses(type).includes(status);
+}

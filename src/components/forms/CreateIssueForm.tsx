@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useCreateIssue } from "../../hooks/useIssues";
@@ -10,6 +10,7 @@ import { applyServerFieldErrors } from "../../utils/formErrors";
 import { FormOptionsGate } from "./FormOptionsGate";
 import { FormActions, FormField, FormSection, FormSelect, FormTextarea } from "./fields";
 import type { IssueType, IssuePriority, IssueStatus } from "../../types";
+import { allowedStatuses, isStatusAllowed, STATUS_LABELS } from "../../utils/statusColors";
 
 const schema = z.object({
   type: z.enum(["epic", "story", "task", "bug", "subtask"]),
@@ -39,6 +40,9 @@ const schema = z.object({
       .optional()
   ),
   dueDate: z.string().optional(),
+}).refine((v) => isStatusAllowed(v.type, v.status), {
+  message: "Testing, Resolved and Closed are for bugs only",
+  path: ["status"],
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -80,6 +84,7 @@ export function CreateIssueForm({
     register,
     handleSubmit,
     setError,
+    control,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(schema),
@@ -90,6 +95,9 @@ export function CreateIssueForm({
       sprintId: sprintId ?? "",
     },
   });
+
+  // The status menu offers only what the chosen type can use
+  const selectedType = useWatch({ control, name: "type" }) as IssueType;
 
   const onSubmit = (values: FormValues) => {
     createIssue(
@@ -169,12 +177,11 @@ export function CreateIssueForm({
 
         <FormField label="Status" error={errors.status?.message}>
           <FormSelect {...register("status")}>
-            <option value="backlog">Backlog</option>
-            <option value="todo">To do</option>
-            <option value="in_progress">In progress</option>
-            <option value="in_review">In review</option>
-            <option value="testing">Testing</option>
-            <option value="done">Done</option>
+            {allowedStatuses(selectedType).map((value) => (
+              <option key={value} value={value}>
+                {STATUS_LABELS[value]}
+              </option>
+            ))}
           </FormSelect>
         </FormField>
       </div>

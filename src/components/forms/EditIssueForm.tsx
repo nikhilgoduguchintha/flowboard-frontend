@@ -10,6 +10,7 @@ import { applyServerFieldErrors } from "../../utils/formErrors";
 import { FormOptionsGate } from "./FormOptionsGate";
 import { FormActions, FormField, FormSection, FormSelect, FormTextarea } from "./fields";
 import type { Issue, IssueStatus, IssuePriority } from "../../types";
+import { allowedStatuses, STATUS_LABELS } from "../../utils/statusColors";
 
 const schema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").max(200),
@@ -104,6 +105,11 @@ export function EditIssueForm({
     },
   });
 
+  // The type's statuses, plus the current one if older data falls outside them
+  const statusOptions = allowedStatuses(issue.type).includes(issue.status)
+    ? allowedStatuses(issue.type)
+    : [...allowedStatuses(issue.type), issue.status];
+
   const onSubmit = (values: FormValues) => {
     updateIssue(
       {
@@ -169,14 +175,11 @@ export function EditIssueForm({
 
         <FormField label="Status" error={errors.status?.message}>
           <FormSelect {...register("status")}>
-            <option value="backlog">Backlog</option>
-            <option value="todo">To do</option>
-            <option value="in_progress">In progress</option>
-            <option value="in_review">In review</option>
-            <option value="testing">Testing</option>
-            <option value="done">Done</option>
-            <option value="resolved">Resolved</option>
-            <option value="closed">Closed</option>
+            {statusOptions.map((value) => (
+              <option key={value} value={value}>
+                {STATUS_LABELS[value]}
+              </option>
+            ))}
           </FormSelect>
         </FormField>
       </div>
