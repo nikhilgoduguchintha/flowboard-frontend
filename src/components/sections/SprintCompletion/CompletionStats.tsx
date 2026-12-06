@@ -1,4 +1,5 @@
 import type { Issue } from "../../../types";
+import { isSettled } from "../../../utils/overdue";
 
 interface CompletionStatsProps {
   issues: Issue[];
@@ -7,7 +8,8 @@ interface CompletionStatsProps {
 // Done is the settled state, so it alone takes the coral ink.
 export function CompletionStats({ issues }: CompletionStatsProps) {
   const total = issues.length;
-  const done = issues.filter((i) => i.status === "done").length;
+  // Resolved and closed count as finished, like done
+  const done = issues.filter((i) => isSettled(i.status)).length;
   const incomplete = total - done;
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
 

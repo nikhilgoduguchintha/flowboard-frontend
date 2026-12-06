@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { useIssues, useUpdateIssueStatus } from "../../../hooks/useIssues";
 import { useIssueFilters } from "../../../hooks/useIssueFilters";
-import { useActiveSprint } from "../../../hooks/useSprints";
+import { useActiveSprint, useCloseSprint } from "../../../hooks/useSprints";
 import { BoardColumn } from "./BoardColumn";
 import { BoardSkeleton } from "../../ui/Skeleton";
 import { PageError } from "../../ui/PageError";
 import { Button } from "../../ui/Button";
 import { Modal } from "../../ui/Modal";
 import { CreateIssueForm } from "../../forms/CreateIssueForm";
+import { FormActions } from "../../forms/fields";
+import { isSettled } from "../../../utils/overdue";
 import type { Issue, IssueStatus } from "../../../types";
 import {
   DndContext,
@@ -25,6 +27,7 @@ import { daysUntil, formatDateOnly } from "../../../utils/dates";
 interface SprintBoardProps {
   projectId: string;
   sprintStatus: string;
+  role?: string;
 }
 
 const COLUMNS: { status: IssueStatus; label: string }[] = [
@@ -67,21 +70,30 @@ function getSprintTiming(endDate: string): SprintTiming {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export function SprintBoard({ projectId, sprintStatus }: SprintBoardProps) {
-  const { sprintId, setIssueId } = useIssueFilters();
+export function SprintBoard({ projectId, sprintStatus, role }: SprintBoardProps) {
+  const { setIssueId } = useIssueFilters();
   const [activeIssue, setActiveIssue] = useState<Issue | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [closeOpen, setCloseOpen] = useState(false);
 
-  const { activeSprint } = useActiveSprint(projectId);
+  const { activeSprint, isLoading: sprintLoading } = useActiveSprint(projectId);
+  const { mutate: closeSprint, isPending: closing } = useCloseSprint(projectId);
+  const isManager = role === "manager";
 
+  // The board shows the running sprint's issues only, never the backlog or a
+  // sprint still being planned
   const {
     data: issues,
-    isLoading,
+    isLoading: issuesLoading,
     isError,
     refetch,
-  } = useIssues(projectId, {
-    sprintId: sprintId || undefined,
-  });
+  } = useIssues(
+    projectId,
+    { sprintId: activeSprint?.id },
+    { enabled: !!activeSprint }
+  );
+  const isLoading = sprintLoading || (!!activeSprint && issuesLoading);
+  const unfinished = issues?.filter((i) => !isSettled(i.status)).length ?? 0;
 
   const { mutate: updateStatus } = useUpdateIssueStatus(projectId);
 
@@ -178,13 +190,20 @@ export function SprintBoard({ projectId, sprintStatus }: SprintBoardProps) {
           )}
         </div>
 
-        <Button
-          size="sm"
-          leftIcon={<Plus className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
-          onClick={() => setCreateOpen(true)}
-        >
-          Add issue
-        </Button>
+        <div className="flex items-center gap-2">
+          {isManager && activeSprint && (
+            <Button size="sm" variant="secondary" onClick={() => setCloseOpen(true)}>
+              Close sprint
+            </Button>
+          )}
+          <Button
+            size="sm"
+            leftIcon={<Plus className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />}
+            onClick={() => setCreateOpen(true)}
+          >
+            Add issue
+          </Button>
+        </div>
       </div>
 
       {/* Board columns */}
@@ -226,11 +245,47 @@ export function SprintBoard({ projectId, sprintStatus }: SprintBoardProps) {
       >
         <CreateIssueForm
           projectId={projectId}
-          sprintId={sprintId || undefined}
+          sprintId={activeSprint?.id}
           onSuccess={() => setCreateOpen(false)}
           onCancel={() => setCreateOpen(false)}
         />
       </Modal>
+
+      {/* Close sprint confirmation */}
+      {activeSprint && (
+        <Modal
+          open={closeOpen}
+          onClose={() => setCloseOpen(false)}
+          title={`Close ${activeSprint.name}`}
+          size="sm"
+        >
+          <p className="text-sm" style={{ color: "var(--color-ink-2)" }}>
+            {unfinished === 0 ? (
+              "Every issue in this sprint is finished."
+            ) : (
+              <>
+                <span className="tabular-nums">{unfinished}</span> unfinished{" "}
+                {unfinished === 1 ? "issue goes" : "issues go"} back to the backlog.
+              </>
+            )}{" "}
+            Done, resolved and closed issues stay with this sprint.
+          </p>
+          <FormActions>
+            <Button type="button" variant="secondary" onClick={() => setCloseOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              loading={closing}
+              onClick={() =>
+                closeSprint(activeSprint.id, { onSuccess: () => setCloseOpen(false) })
+              }
+            >
+              Close sprint
+            </Button>
+          </FormActions>
+        </Modal>
+      )}
     </div>
   );
 }

@@ -53,7 +53,6 @@ export function SDUIRenderer({ layout, projectId, view }: SDUIRendererProps) {
 const BOARD_SECTIONS = [
   "sprint_board",
   "kanban_board",
-  "sprint_planning",
   "sprint_completion",
   "overdue_alert",
   "open_bugs_alert",
@@ -61,7 +60,8 @@ const BOARD_SECTIONS = [
   "my_issues",
 ];
 
-const BACKLOG_SECTIONS = ["backlog_panel", "analytics_panel"];
+// In this order: the next sprint, then the backlog it is planned from
+const BACKLOG_SECTIONS = ["sprint_planning", "backlog_panel", "analytics_panel"];
 
 function filterByView(
   layout: ResolvedSection[],
@@ -71,7 +71,13 @@ function filterByView(
     case "board":
       return layout.filter((s) => BOARD_SECTIONS.includes(s.sectionKey));
     case "backlog":
-      return layout.filter((s) => BACKLOG_SECTIONS.includes(s.sectionKey));
+      return layout
+        .filter((s) => BACKLOG_SECTIONS.includes(s.sectionKey))
+        .sort(
+          (a, b) =>
+            BACKLOG_SECTIONS.indexOf(a.sectionKey) -
+            BACKLOG_SECTIONS.indexOf(b.sectionKey)
+        );
     default:
       return layout;
   }

@@ -13,12 +13,14 @@ export function useIssues(
     type?: IssueType;
     status?: IssueStatus;
     assigneeId?: string;
-  }
+  },
+  // Pass enabled: false to wait, e.g. until the sprint to filter by is known
+  options: { enabled?: boolean } = {}
 ) {
   return useQuery({
     queryKey: ["issues", projectId, filters],
     queryFn: () => issuesApi.getAll(projectId, filters),
-    enabled: !!projectId,
+    enabled: !!projectId && (options.enabled ?? true),
   });
 }
 
